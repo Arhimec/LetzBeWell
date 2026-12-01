@@ -1,0 +1,228 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { BrandHeaderLogo, BrandHeroLockup } from '@/components/brand/LetzBeWellLogo';
+import {
+  BLOCK_TYPE_OPTIONS,
+  createDefaultBlockContent,
+  deriveInitials,
+  getBlockTypeLabel,
+} from '@/components/cms/block-defaults';
+import { SectionRenderer } from '@/components/cms/SectionRenderer';
+import { buildSiteNavItems } from '@/components/shell/navigation';
+import { ModalDialog } from '@/components/ui/ModalDialog';
+import {
+  validateAndSanitizeBlockContent,
+  type ImageGalleryBlockContent,
+  type PageSection,
+} from '@/modules/page-cms';
+
+describe('UI Shell, Design System & CMS Renderer Components', () => {
+  it('merges core CMS pages, interactive module routes, and custom pages in navigation', () => {
+    const items = buildSiteNavItems([
+      { id: '1', slug: 'home', title: 'Home', navOrder: 0 },
+      { id: '2', slug: 'about', title: 'About', navOrder: 1 },
+      { id: '3', slug: 'team', title: 'Team', navOrder: 2 },
+      { id: '4', slug: 'volunteer', title: 'Volunteer', navOrder: 3 },
+    ]);
+
+    expect(items.map((i) => i.href)).toEqual([
+      '/',
+      '/about',
+      '/team',
+      '/projects',
+      '/resources',
+      '/programs',
+      '/events',
+      '/contact',
+      '/volunteer',
+    ]);
+
+    // Still includes Home link even if omitted from CMS nav list
+    const fallbackItems = buildSiteNavItems([]);
+    expect(fallbackItems[0]?.href).toBe('/');
+  });
+
+  it('derives accurate team initials including honorifics and fixes Hanna Lindqvist to HL', () => {
+    expect(deriveInitials('Hanna Lindqvist')).toBe('HL');
+    expect(deriveInitials('Dr. Lucas Muller')).toBe('LM');
+    expect(deriveInitials('Claire Meyers-Schmit')).toBe('CM');
+    expect(deriveInitials('Sofia')).toBe('SO');
+  });
+
+  it('provides valid default block templates for all 6 CMS block types', () => {
+    expect(BLOCK_TYPE_OPTIONS).toHaveLength(6);
+
+    for (const option of BLOCK_TYPE_OPTIONS) {
+      expect(getBlockTypeLabel(option.type)).toBe(option.label);
+      const defaults = createDefaultBlockContent(option.type);
+      if (option.type === 'image_gallery') {
+        const withPhoto: ImageGalleryBlockContent = {
+          ...(defaults as ImageGalleryBlockContent),
+          images: [{ url: '/api/media/11111111-1111-4111-8111-111111111111', alt: 'Workshop' }],
+        };
+        expect(() => validateAndSanitizeBlockContent('image_gallery', withPhoto)).not.toThrow();
+      } else {
+        expect(() => validateAndSanitizeBlockContent(option.type, defaults)).not.toThrow();
+      }
+    }
+  });
+
+  it('renders Brand SVG lockups and all 6 CMS section blocks with warm design system markup', () => {
+    const logoHtml = renderToStaticMarkup(React.createElement(BrandHeaderLogo));
+    expect(logoHtml).toContain('Letz');
+    expect(logoHtml).toContain('Be');
+    expect(logoHtml).toContain('Well');
+    expect(logoHtml).toContain('#37BC94');
+    expect(logoHtml).toContain('#EBAF06');
+
+    const lockupHtml = renderToStaticMarkup(React.createElement(BrandHeroLockup));
+    expect(lockupHtml).toContain('EDUCATION &amp; WELL-BEING • LUXEMBOURG');
+
+    const baseMeta = {
+      id: 'sec-1',
+      pageId: 'page-1',
+      sortOrder: 0,
+      createdAt: '2026-12-01T10:00:00Z',
+      updatedAt: '2026-12-01T10:00:00Z',
+    };
+
+    const heroSection: PageSection = {
+      ...baseMeta,
+      blockType: 'hero',
+      content: {
+        badge: 'Nonprofit Wellbeing Education • Luxembourg',
+        headline: 'Cultivating emotional resilience',
+        subheadline: 'Empowering kids, caregivers, and workplaces.',
+        showBrandEmblem: true,
+        locationBadge: 'Active across all 12 Cantons',
+        ctaButtons: [{ label: 'Upcoming Events', href: '/events', variant: 'primary' }],
+        stats: [{ value: '1,450+', label: 'Kids Reached', accent: 'amber' }],
+      },
+    };
+    const heroHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, { section: heroSection })
+    );
+    expect(heroHtml).toContain('Cultivating emotional resilience');
+    expect(heroHtml).toContain('1,450+');
+    expect(heroHtml).toContain('/events');
+
+    const richTextHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'rich_text',
+          content: {
+            eyebrow: 'About',
+            heading: 'Our Story',
+            bodyHtml: '<p>Built in <strong>Luxembourg</strong>.</p>',
+            tone: 'mint',
+          },
+        },
+      })
+    );
+    expect(richTextHtml).toContain('Our Story');
+    expect(richTextHtml).toContain('<strong>Luxembourg</strong>');
+
+    const cardsHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'feature_cards',
+          content: {
+            heading: 'Core Pillars',
+            columns: 3,
+            cards: [
+              {
+                title: 'Kids & Youth',
+                description: 'Playful emotional literacy.',
+                badge: 'Ages 4-14',
+                accent: 'amber',
+                linkLabel: 'Explore',
+                linkHref: '/programs',
+              },
+            ],
+          },
+        },
+      })
+    );
+    expect(cardsHtml).toContain('Kids &amp; Youth');
+    expect(cardsHtml).toContain('/programs');
+
+    const galleryHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'image_gallery',
+          content: {
+            heading: 'Workshop Photos',
+            images: [{ url: '/api/media/abc', alt: 'Atelier room', caption: 'Bonnevoie 2026' }],
+          },
+        },
+      })
+    );
+    expect(galleryHtml).toContain('alt="Atelier room"');
+    expect(galleryHtml).toContain('Bonnevoie 2026');
+
+    const ctaHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'cta_banner',
+          content: {
+            heading: 'Partner With Us',
+            body: 'Bring workshops to your school.',
+            primaryCta: { label: 'External Info', href: 'https://example.org' },
+            tone: 'coral',
+          },
+        },
+      })
+    );
+    expect(ctaHtml).toContain('rel="noopener noreferrer"');
+    expect(ctaHtml).toContain('Partner With Us');
+
+    const teamHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'team_grid',
+          content: {
+            heading: 'Our Team',
+            members: [
+              {
+                name: 'Hanna Lindqvist',
+                initials: 'HL',
+                role: 'Research & Content Editor',
+                bio: 'Translates science into guides.',
+                accent: 'amber',
+              },
+            ],
+          },
+        },
+      })
+    );
+    expect(teamHtml).toContain('Hanna Lindqvist');
+    expect(teamHtml).toContain('>HL<');
+  });
+
+  it('renders ModalDialog using semantic native <dialog> element with accessible labeling', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        ModalDialog,
+        {
+          open: true,
+          onClose: () => undefined,
+          title: 'Delete Section?',
+          badge: 'Confirm',
+        },
+        React.createElement('p', null, 'Are you sure?')
+      )
+    );
+
+    expect(html).toContain('<dialog');
+    expect(html).toContain('aria-labelledby=');
+    expect(html).toContain('aria-label="Close dialog"');
+    expect(html).toContain('Delete Section?');
+    expect(html).not.toContain('role="dialog"');
+  });
+});
