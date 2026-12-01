@@ -2,11 +2,11 @@
 id: 005-program-shop-and-inquiry-ui
 unit: 005-letzbewell-web-platform-ui
 intent: 001-letzbewell-web-platform
-status: ready
+status: complete
 priority: must
-created: 2026-12-01T19:36:00Z
+created: 2026-12-01T19:36:00.000Z
 assigned_bolt: 007-letzbewell-web-platform-ui
-implemented: false
+implemented: true
 ---
 
 # Story: 005-program-shop-and-inquiry-ui

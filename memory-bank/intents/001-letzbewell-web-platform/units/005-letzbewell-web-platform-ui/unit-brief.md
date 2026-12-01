@@ -4,9 +4,9 @@ intent: 001-letzbewell-web-platform
 unit_type: frontend
 default_bolt_type: simple-construction-bolt
 phase: inception
-status: in-progress
-created: 2026-12-01T19:32:00Z
-updated: 2026-12-01T19:32:00Z
+status: complete
+created: 2026-12-01T19:32:00.000Z
+updated: 2026-12-01T19:32:00.000Z
 ---
 
 # Unit Brief: LetzBeWell Web Platform UI (`005-letzbewell-web-platform-ui`)

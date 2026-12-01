@@ -3,22 +3,25 @@ id: 007-letzbewell-web-platform-ui
 unit: 005-letzbewell-web-platform-ui
 intent: 001-letzbewell-web-platform
 type: simple-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 004-events-calendar-and-rsvp-ui
   - 005-program-shop-and-inquiry-ui
   - 006-resources-projects-and-contact-ui
-created: 2026-12-01T19:37:00Z
-started: 2026-12-01T22:43:30Z
-completed: null
-current_stage: test
+created: 2026-12-01T19:37:00.000Z
+started: 2026-12-01T22:43:30.000Z
+completed: "2026-12-01T22:03:10Z"
+current_stage: null
 stages_completed:
   - name: plan
-    completed: 2026-12-01T22:45:10Z
+    completed: 2026-12-01T22:45:10.000Z
     artifact: implementation-plan.md
   - name: implement
-    completed: 2026-12-01T22:54:32Z
+    completed: 2026-12-01T22:54:32.000Z
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: 2026-12-01T23:02:46.000Z
+    artifact: test-walkthrough.md
 requires_bolts:
   - 003-events-and-programs
   - 004-events-and-programs
@@ -61,7 +64,7 @@ Complete full end-to-end visitor and Editor experiences across Events, Program S
 
 - ✅ **1. plan**: Complete → `implementation-plan.md`
 - ✅ **2. implement**: Complete → `implementation-walkthrough.md`
-- ⏳ **3. test**: In Progress → `test-walkthrough.md` ← current
+- ✅ **3. test**: Complete → `test-walkthrough.md`
 
 ## Dependencies
 
@@ -76,6 +79,6 @@ Complete full end-to-end visitor and Editor experiences across Events, Program S
 
 ## Success Criteria
 
-- [ ] Live seat decrements and `Full` state verified in UI; RSVP form resets cleanly
-- [ ] Multi-program inquiry basket submits cleanly without payment UI
-- [ ] Real PDF downloads, article reader, picture lightbox, project galleries, and contact inbox verified end-to-end
+- [x] Live seat decrements and `Full` state verified in UI; RSVP form resets cleanly
+- [x] Multi-program inquiry basket submits cleanly without payment UI
+- [x] Real PDF downloads, article reader, picture lightbox, project galleries, and contact inbox verified end-to-end
