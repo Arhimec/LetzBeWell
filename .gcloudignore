@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules/
+.next/
+out/
+data/
+uploads/
+coverage/
+.env
+.env.*
+!.env.example
+memory-bank/
+.specsmd/
+.agent/
+tests/
+*.tsbuildinfo
+.DS_Store
