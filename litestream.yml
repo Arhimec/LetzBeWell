@@ -1,0 +1,9 @@
+dbs:
+  - path: ${DATABASE_PATH}
+    replicas:
+      - type: gcs
+        bucket: ${GCS_BUCKET}
+        path: db/letzbewell.db
+        sync-interval: 2s
+        retention: 168h
+        snapshot-interval: 24h

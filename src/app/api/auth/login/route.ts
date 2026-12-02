@@ -6,6 +6,7 @@ import {
   buildSessionCookieHeader,
   createAuthService,
   enforceRateLimit,
+  ensureInitialEditorFromEnv,
   extractClientIp,
   verifyCsrfOrigin,
 } from '@/modules/auth-media';
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   try {
     verifyCsrfOrigin(request);
     enforceRateLimit(request, 'login');
+    await ensureInitialEditorFromEnv();
 
     let body: unknown;
     try {

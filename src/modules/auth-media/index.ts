@@ -44,6 +44,11 @@ export {
   DrizzleEditorUserRepository,
 } from './infrastructure/drizzle-auth-repo';
 export { DrizzleMediaAssetRepository } from './infrastructure/drizzle-media-repo';
+export {
+  GcsBlobStore,
+  type GcsBucketLike,
+  type GcsFileLike,
+} from './infrastructure/gcs-blob-store';
 export { LocalDiskBlobStore } from './infrastructure/local-blob-store';
 export {
   DEFAULT_RATE_LIMIT_RULES,
@@ -56,6 +61,7 @@ export {
   createAuthService,
   createMediaService,
   enforceRateLimit,
+  ensureInitialEditorFromEnv,
   extractClientIp,
   extractSessionToken,
   getSharedRateLimiter,

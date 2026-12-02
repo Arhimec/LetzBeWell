@@ -5,6 +5,8 @@ export interface AppConfig {
   dataDir: string;
   databasePath: string;
   uploadDir: string;
+  gcsBucket: string | null;
+  gcsMediaPrefix: string;
   cookieSecure: boolean;
   trustProxy: boolean;
   sessionTtlDays: number;
@@ -19,6 +21,8 @@ export function getEnvConfig(): AppConfig {
     process.env.DATABASE_PATH ?? path.join(dataDir, 'letzbewell.db')
   );
   const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? path.join(dataDir, 'uploads'));
+  const gcsBucket = process.env.GCS_BUCKET?.trim() || null;
+  const gcsMediaPrefix = (process.env.GCS_MEDIA_PREFIX?.trim() || 'uploads').replace(/^\/+|\/+$/g, '');
   const cookieSecureEnv = process.env.COOKIE_SECURE;
   const cookieSecure =
     cookieSecureEnv !== undefined ? cookieSecureEnv === 'true' : isProduction;
@@ -31,6 +35,8 @@ export function getEnvConfig(): AppConfig {
     dataDir,
     databasePath,
     uploadDir,
+    gcsBucket,
+    gcsMediaPrefix,
     cookieSecure,
     trustProxy,
     sessionTtlDays,

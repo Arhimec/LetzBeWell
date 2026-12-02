@@ -1,11 +1,11 @@
-import { getDb } from '@/db/client';
+import { getDatabaseHandle, getDb } from '@/db/client';
 import { getEnvConfig } from '@/lib/env';
 import { ForbiddenError, RateLimitError, UnauthorizedError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { AuthService } from '../application/auth-service';
 import { MediaService } from '../application/media-service';
 import type { EditorProfile } from '../domain/entities';
-import type { RateLimiter, RateLimitScope } from '../domain/repositories';
+import type { BlobStore, RateLimiter, RateLimitScope } from '../domain/repositories';
 import { SESSION_COOKIE_NAME } from '../domain/value-objects';
 import { BcryptPasswordHasher } from '../infrastructure/bcrypt-hasher';
 import {
@@ -13,6 +13,7 @@ import {
   DrizzleEditorUserRepository,
 } from '../infrastructure/drizzle-auth-repo';
 import { DrizzleMediaAssetRepository } from '../infrastructure/drizzle-media-repo';
+import { GcsBlobStore } from '../infrastructure/gcs-blob-store';
 import { LocalDiskBlobStore } from '../infrastructure/local-blob-store';
 import { MemoryRateLimiter } from '../infrastructure/memory-rate-limiter';
 
@@ -36,10 +37,35 @@ export function createAuthService(): AuthService {
 export function createMediaService(): MediaService {
   const db = getDb();
   const config = getEnvConfig();
-  return new MediaService(
-    new DrizzleMediaAssetRepository(db),
-    new LocalDiskBlobStore(config.uploadDir)
-  );
+  const blobStore: BlobStore = config.gcsBucket
+    ? new GcsBlobStore(config.gcsBucket, config.gcsMediaPrefix)
+    : new LocalDiskBlobStore(config.uploadDir);
+
+  return new MediaService(new DrizzleMediaAssetRepository(db), blobStore);
+}
+
+/**
+ * Idempotently creates the first Editor user from INITIAL_EDITOR_EMAIL / INITIAL_EDITOR_PASSWORD
+ * when the database has zero editors (ideal for first-boot serverless Cloud Run deployments).
+ */
+export async function ensureInitialEditorFromEnv(): Promise<boolean> {
+  const email = process.env.INITIAL_EDITOR_EMAIL?.trim();
+  const password = process.env.INITIAL_EDITOR_PASSWORD;
+  if (!email || !password) {
+    return false;
+  }
+
+  const { sqlite } = getDatabaseHandle();
+  const row = sqlite.prepare('SELECT COUNT(*) AS count FROM editor_users').get() as
+    | { count: number }
+    | undefined;
+  if ((row?.count ?? 0) > 0) {
+    return false;
+  }
+
+  const displayName = process.env.INITIAL_EDITOR_NAME?.trim() || 'LetzBeWell Editor';
+  await createAuthService().bootstrapEditor({ email, password, displayName });
+  return true;
 }
 
 export function extractSessionToken(request: Request): string | null {
