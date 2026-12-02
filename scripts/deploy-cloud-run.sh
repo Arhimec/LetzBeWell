@@ -59,6 +59,7 @@ fi
 
 echo "==> Building and deploying ${SERVICE_NAME} to Cloud Run (max-instances=1)..."
 gcloud run deploy "${SERVICE_NAME}" \
+  --quiet \
   --source . \
   --project="${PROJECT_ID}" \
   --region="${REGION}" \

@@ -21,37 +21,61 @@ import {
   type ResourceDTO,
 } from '@/modules/resources-showcase';
 
-let corePagesChecked = false;
-let eventsSeedChecked = false;
-let programsSeedChecked = false;
-let showcaseSeedChecked = false;
+let corePagesPromise: Promise<void> | null = null;
+let eventsSeedPromise: Promise<void> | null = null;
+let programsSeedPromise: Promise<void> | null = null;
+let showcaseSeedPromise: Promise<void> | null = null;
 
 export async function ensureCorePagesSeeded(): Promise<void> {
-  if (corePagesChecked) return;
-  const { seedInitialPages } = createPageCmsServices();
-  await seedInitialPages();
-  corePagesChecked = true;
+  if (!corePagesPromise) {
+    corePagesPromise = createPageCmsServices()
+      .seedInitialPages()
+      .then(() => undefined)
+      .catch((err) => {
+        corePagesPromise = null;
+        throw err;
+      });
+  }
+  return corePagesPromise;
 }
 
 export async function ensureEventsSeeded(): Promise<void> {
-  if (eventsSeedChecked) return;
-  const { seedInitialEvents } = createEventServices();
-  await seedInitialEvents();
-  eventsSeedChecked = true;
+  if (!eventsSeedPromise) {
+    eventsSeedPromise = createEventServices()
+      .seedInitialEvents()
+      .then(() => undefined)
+      .catch((err) => {
+        eventsSeedPromise = null;
+        throw err;
+      });
+  }
+  return eventsSeedPromise;
 }
 
 export async function ensureProgramsSeeded(): Promise<void> {
-  if (programsSeedChecked) return;
-  const { seedInitialPrograms } = createProgramAndContactServices();
-  await seedInitialPrograms();
-  programsSeedChecked = true;
+  if (!programsSeedPromise) {
+    programsSeedPromise = createProgramAndContactServices()
+      .seedInitialPrograms()
+      .then(() => undefined)
+      .catch((err) => {
+        programsSeedPromise = null;
+        throw err;
+      });
+  }
+  return programsSeedPromise;
 }
 
 export async function ensureShowcaseSeeded(): Promise<void> {
-  if (showcaseSeedChecked) return;
-  const { seedInitialShowcase } = createResourcesShowcaseServices();
-  await seedInitialShowcase();
-  showcaseSeedChecked = true;
+  if (!showcaseSeedPromise) {
+    showcaseSeedPromise = createResourcesShowcaseServices()
+      .seedInitialShowcase()
+      .then(() => undefined)
+      .catch((err) => {
+        showcaseSeedPromise = null;
+        throw err;
+      });
+  }
+  return showcaseSeedPromise;
 }
 
 export async function getServerEditorSession(): Promise<EditorProfile | null> {
