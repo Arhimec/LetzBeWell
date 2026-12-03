@@ -36,6 +36,9 @@ function SmartLink({
 }
 
 function HeroBlockView({ content }: { content: HeroBlockContent }) {
+  const hasRightVisual = Boolean(content.imageUrl || content.showBrandEmblem);
+  const hasRightColumn = hasRightVisual || content.stats.length > 0;
+
   return (
     <div className="bg-surface rounded-[22px] p-5 sm:p-10 lg:p-14 border border-neutralTone/20 relative overflow-hidden">
       <div
@@ -49,12 +52,12 @@ function HeroBlockView({ content }: { content: HeroBlockContent }) {
 
       <div
         className={`grid grid-cols-1 ${
-          content.showBrandEmblem || content.stats.length > 0 ? 'lg:grid-cols-12' : ''
+          hasRightColumn ? 'lg:grid-cols-12' : ''
         } gap-6 sm:gap-8 lg:gap-10 items-center relative z-10`}
       >
         <div
           className={`${
-            content.showBrandEmblem || content.stats.length > 0 ? 'lg:col-span-7' : 'max-w-3xl'
+            hasRightColumn ? 'lg:col-span-7' : 'max-w-3xl'
           } space-y-5 sm:space-y-6 min-w-0`}
         >
           {content.badge ? (
@@ -101,14 +104,30 @@ function HeroBlockView({ content }: { content: HeroBlockContent }) {
           ) : null}
         </div>
 
-        {content.showBrandEmblem || content.stats.length > 0 ? (
+        {hasRightColumn ? (
           <div className="lg:col-span-5 min-w-0">
             <div className="bg-surfaceLight rounded-[22px] p-5 sm:p-7 border border-neutralTone/20 shadow-sm space-y-5">
-              {content.showBrandEmblem ? (
+              {content.imageUrl ? (
+                <div className="rounded-2xl overflow-hidden bg-canvas border border-neutralTone/15 flex flex-col items-center text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={content.imageUrl}
+                    alt={content.imageAlt || content.headline}
+                    className="w-full aspect-[4/3] object-cover bg-surface"
+                  />
+                  {content.locationBadge ? (
+                    <div className="px-4 py-3">
+                      <span className="inline-block bg-surface text-ink text-[11px] sm:text-xs font-semibold px-3.5 py-1.5 rounded-full border border-neutralTone/25">
+                        {content.locationBadge}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              ) : content.showBrandEmblem ? (
                 <div className="rounded-2xl overflow-hidden bg-canvas border border-neutralTone/15 py-6 px-4 sm:py-8 sm:px-6 flex flex-col items-center justify-center text-center">
                   <BrandHeroLockup />
                   {content.locationBadge ? (
-                    <span className="mt-2 bg-surface text-ink text-[11px] sm:text-xs font-semibold px-3.5 py-1.5 rounded-full border border-neutralTone/25">
+                    <span className="mt-3 bg-surface text-ink text-[11px] sm:text-xs font-semibold px-3.5 py-1.5 rounded-full border border-neutralTone/25">
                       {content.locationBadge}
                     </span>
                   ) : null}
@@ -143,21 +162,48 @@ function HeroBlockView({ content }: { content: HeroBlockContent }) {
 function RichTextBlockView({ content }: { content: RichTextBlockContent }) {
   const tone = getToneStyles(content.tone);
   return (
-    <div className={`${tone.cardBg} rounded-[22px] p-6 sm:p-9 lg:p-11 border ${tone.border} space-y-4`}>
-      {content.eyebrow ? (
-        <span
-          className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
-        >
-          {content.eyebrow}
-        </span>
-      ) : null}
-      <h2 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
-        {content.heading}
-      </h2>
+    <div className={`${tone.cardBg} rounded-[22px] p-6 sm:p-9 lg:p-11 border ${tone.border}`}>
       <div
-        className="cms-prose text-sm sm:text-base text-muted max-w-4xl"
-        dangerouslySetInnerHTML={{ __html: content.bodyHtml }}
-      />
+        className={
+          content.imageUrl
+            ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'
+            : 'space-y-4'
+        }
+      >
+        <div className={content.imageUrl ? 'lg:col-span-7 space-y-4 min-w-0' : 'space-y-4'}>
+          {content.eyebrow ? (
+            <span
+              className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
+            >
+              {content.eyebrow}
+            </span>
+          ) : null}
+          <h2 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
+            {content.heading}
+          </h2>
+          <div
+            className="cms-prose text-sm sm:text-base text-muted max-w-4xl"
+            dangerouslySetInnerHTML={{ __html: content.bodyHtml }}
+          />
+        </div>
+
+        {content.imageUrl ? (
+          <figure className="lg:col-span-5 bg-surfaceLight rounded-2xl overflow-hidden border border-neutralTone/20 shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={content.imageUrl}
+              alt={content.imageAlt || content.heading}
+              loading="lazy"
+              className="w-full aspect-[4/3] object-cover bg-surface"
+            />
+            {content.imageCaption ? (
+              <figcaption className="px-4 py-2.5 text-xs sm:text-sm text-muted">
+                {content.imageCaption}
+              </figcaption>
+            ) : null}
+          </figure>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -192,31 +238,44 @@ function FeatureCardsBlockView({ content }: { content: FeatureCardsBlockContent 
           return (
             <article
               key={`${card.title}-${idx}`}
-              className={`bg-surfaceLight rounded-[22px] p-6 sm:p-7 border ${tone.border} flex flex-col justify-between gap-4 shadow-xs`}
+              className={`bg-surfaceLight rounded-[22px] overflow-hidden border ${tone.border} flex flex-col justify-between shadow-xs`}
             >
-              <div className="space-y-3">
-                {card.badge ? (
-                  <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
-                  >
-                    {card.badge}
-                  </span>
-                ) : null}
-                <h3 className="font-headline text-lg sm:text-xl font-bold text-ink">
-                  {card.title}
-                </h3>
-                <p className="text-sm text-muted leading-relaxed">{card.description}</p>
-              </div>
-              {card.linkLabel && card.linkHref ? (
-                <div className="pt-1">
-                  <SmartLink
-                    href={card.linkHref}
-                    className={`inline-flex items-center text-sm font-semibold ${tone.accentText} hover:underline`}
-                  >
-                    {card.linkLabel}
-                  </SmartLink>
+              {card.imageUrl ? (
+                <div className="w-full aspect-[16/10] bg-surface overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.imageUrl}
+                    alt={card.imageAlt || card.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               ) : null}
+              <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  {card.badge ? (
+                    <span
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
+                    >
+                      {card.badge}
+                    </span>
+                  ) : null}
+                  <h3 className="font-headline text-lg sm:text-xl font-bold text-ink">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-muted leading-relaxed">{card.description}</p>
+                </div>
+                {card.linkLabel && card.linkHref ? (
+                  <div className="pt-1">
+                    <SmartLink
+                      href={card.linkHref}
+                      className={`inline-flex items-center text-sm font-semibold ${tone.accentText} hover:underline`}
+                    >
+                      {card.linkLabel}
+                    </SmartLink>
+                  </div>
+                ) : null}
+              </div>
             </article>
           );
         })}
@@ -278,18 +337,31 @@ function CtaBannerBlockView({ content }: { content: CtaBannerBlockContent }) {
     <div
       className={`${tone.cardBg} rounded-[22px] p-6 sm:p-10 border ${tone.border} flex flex-col lg:flex-row lg:items-center justify-between gap-6`}
     >
-      <div className="space-y-2.5 max-w-2xl">
-        {content.badge ? (
-          <span
-            className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
-          >
-            {content.badge}
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+        {content.imageUrl ? (
+          <div className="w-full sm:w-36 sm:h-28 rounded-2xl overflow-hidden border border-neutralTone/20 bg-surfaceLight shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={content.imageUrl}
+              alt={content.imageAlt || content.heading}
+              loading="lazy"
+              className="w-full h-44 sm:h-full object-cover"
+            />
+          </div>
         ) : null}
-        <h2 className="font-headline text-2xl sm:text-3xl font-bold text-ink leading-tight">
-          {content.heading}
-        </h2>
-        <p className="text-sm sm:text-base text-muted leading-relaxed">{content.body}</p>
+        <div className="space-y-2.5 max-w-2xl min-w-0">
+          {content.badge ? (
+            <span
+              className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${tone.badgeBg} ${tone.badgeText}`}
+            >
+              {content.badge}
+            </span>
+          ) : null}
+          <h2 className="font-headline text-2xl sm:text-3xl font-bold text-ink leading-tight">
+            {content.heading}
+          </h2>
+          <p className="text-sm sm:text-base text-muted leading-relaxed">{content.body}</p>
+        </div>
       </div>
       <div className="shrink-0">
         <SmartLink
@@ -330,12 +402,24 @@ function TeamGridBlockView({ content }: { content: TeamGridBlockContent }) {
             key={`${member.name}-feat-${idx}`}
             className="bg-surfaceLight rounded-[22px] p-6 sm:p-9 border border-primary/35 shadow-xs flex flex-col md:flex-row gap-6 items-start"
           >
-            <div
-              className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border flex items-center justify-center font-headline text-2xl sm:text-3xl font-bold shrink-0 ${tone.avatarBg} ${tone.avatarText}`}
-              aria-hidden="true"
-            >
-              {member.initials}
-            </div>
+            {member.photoUrl ? (
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border border-neutralTone/20 overflow-hidden bg-surface shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={member.photoUrl}
+                  alt={member.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
+              <div
+                className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border flex items-center justify-center font-headline text-2xl sm:text-3xl font-bold shrink-0 ${tone.avatarBg} ${tone.avatarText}`}
+                aria-hidden="true"
+              >
+                {member.initials}
+              </div>
+            )}
             <div className="space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-headline text-xl sm:text-2xl font-bold text-ink">
@@ -376,12 +460,24 @@ function TeamGridBlockView({ content }: { content: TeamGridBlockContent }) {
                 className="bg-surfaceLight rounded-[22px] p-6 border border-neutralTone/20 shadow-xs space-y-3"
               >
                 <div className="flex items-center gap-3.5">
-                  <div
-                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center font-headline text-base font-bold shrink-0 ${tone.avatarBg} ${tone.avatarText}`}
-                    aria-hidden="true"
-                  >
-                    {member.initials}
-                  </div>
+                  {member.photoUrl ? (
+                    <div className="w-12 h-12 rounded-2xl border border-neutralTone/20 overflow-hidden bg-surface shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={member.photoUrl}
+                        alt={member.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center font-headline text-base font-bold shrink-0 ${tone.avatarBg} ${tone.avatarText}`}
+                      aria-hidden="true"
+                    >
+                      {member.initials}
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <h3 className="font-headline text-lg font-bold text-ink truncate">
                       {member.name}

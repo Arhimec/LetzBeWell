@@ -112,6 +112,8 @@ export function SectionEditorModal({
           <HeroFormFields
             value={draft as HeroBlockContent}
             onChange={(next) => setDraft(next)}
+            onUploadingChange={handleUploadingChange}
+            onSessionExpired={onSessionExpired}
           />
         ) : null}
 
@@ -119,6 +121,8 @@ export function SectionEditorModal({
           <RichTextFormFields
             value={draft as RichTextBlockContent}
             onChange={(next) => setDraft(next)}
+            onUploadingChange={handleUploadingChange}
+            onSessionExpired={onSessionExpired}
           />
         ) : null}
 
@@ -126,6 +130,8 @@ export function SectionEditorModal({
           <FeatureCardsFormFields
             value={draft as FeatureCardsBlockContent}
             onChange={(next) => setDraft(next)}
+            onUploadingChange={handleUploadingChange}
+            onSessionExpired={onSessionExpired}
           />
         ) : null}
 
@@ -142,6 +148,8 @@ export function SectionEditorModal({
           <CtaBannerFormFields
             value={draft as CtaBannerBlockContent}
             onChange={(next) => setDraft(next)}
+            onUploadingChange={handleUploadingChange}
+            onSessionExpired={onSessionExpired}
           />
         ) : null}
 
@@ -149,6 +157,8 @@ export function SectionEditorModal({
           <TeamGridFormFields
             value={draft as TeamGridBlockContent}
             onChange={(next) => setDraft(next)}
+            onUploadingChange={handleUploadingChange}
+            onSessionExpired={onSessionExpired}
           />
         ) : null}
 
@@ -181,9 +191,13 @@ export function SectionEditorModal({
 function HeroFormFields({
   value,
   onChange,
+  onUploadingChange,
+  onSessionExpired,
 }: {
   value: HeroBlockContent;
   onChange: (next: HeroBlockContent) => void;
+  onUploadingChange: (uploading: boolean) => void;
+  onSessionExpired?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -220,6 +234,41 @@ function HeroFormFields({
         />
       </div>
 
+      <div className="rounded-2xl bg-canvas border border-neutralTone/25 p-4 space-y-3">
+        <ImageUploadField
+          label="Custom Hero Photo (Optional — replaces logo lockup when uploaded)"
+          valueUrl={value.imageUrl ?? ''}
+          altText={value.imageAlt ?? value.headline}
+          onUploadingChange={onUploadingChange}
+          onSessionExpired={onSessionExpired}
+          onChange={(uploaded) =>
+            onChange({
+              ...value,
+              imageUrl: uploaded.url,
+              imageMediaId: uploaded.mediaId,
+              imageAlt: value.imageAlt || uploaded.alt || value.headline,
+            })
+          }
+          onClear={() =>
+            onChange({
+              ...value,
+              imageUrl: undefined,
+              imageMediaId: undefined,
+              imageAlt: undefined,
+            })
+          }
+        />
+        {value.imageUrl ? (
+          <input
+            type="text"
+            value={value.imageAlt ?? ''}
+            onChange={(e) => onChange({ ...value, imageAlt: e.target.value })}
+            placeholder="Hero image description (for accessibility)"
+            className="w-full min-h-[40px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
+          />
+        ) : null}
+      </div>
+
       <label className="flex items-center gap-3 cursor-pointer min-h-[38px]">
         <input
           type="checkbox"
@@ -227,10 +276,12 @@ function HeroFormFields({
           onChange={(e) => onChange({ ...value, showBrandEmblem: e.target.checked })}
           className="w-4 h-4 accent-[#4B3602]"
         />
-        <span className="text-sm font-medium text-ink">Show LetzBeWell emblem card on the right</span>
+        <span className="text-sm font-medium text-ink">
+          Show LetzBeWell logo card on the right (when no custom photo is set)
+        </span>
       </label>
 
-      {value.showBrandEmblem ? (
+      {value.showBrandEmblem || value.imageUrl ? (
         <div>
           <label className="block text-xs font-bold text-ink mb-1">Location Pill Text</label>
           <input
@@ -331,9 +382,13 @@ function HeroFormFields({
 function RichTextFormFields({
   value,
   onChange,
+  onUploadingChange,
+  onSessionExpired,
 }: {
   value: RichTextBlockContent;
   onChange: (next: RichTextBlockContent) => void;
+  onUploadingChange: (uploading: boolean) => void;
+  onSessionExpired?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -380,6 +435,51 @@ function RichTextFormFields({
         value={value.bodyHtml}
         onChange={(html) => onChange({ ...value, bodyHtml: html })}
       />
+
+      <div className="rounded-2xl bg-canvas border border-neutralTone/25 p-4 space-y-3">
+        <ImageUploadField
+          label="Section Photo (Optional)"
+          valueUrl={value.imageUrl ?? ''}
+          altText={value.imageAlt ?? value.heading}
+          onUploadingChange={onUploadingChange}
+          onSessionExpired={onSessionExpired}
+          onChange={(uploaded) =>
+            onChange({
+              ...value,
+              imageUrl: uploaded.url,
+              imageMediaId: uploaded.mediaId,
+              imageAlt: value.imageAlt || uploaded.alt || value.heading,
+            })
+          }
+          onClear={() =>
+            onChange({
+              ...value,
+              imageUrl: undefined,
+              imageMediaId: undefined,
+              imageAlt: undefined,
+              imageCaption: undefined,
+            })
+          }
+        />
+        {value.imageUrl ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={value.imageAlt ?? ''}
+              onChange={(e) => onChange({ ...value, imageAlt: e.target.value })}
+              placeholder="Photo description (for accessibility)"
+              className="min-h-[40px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
+            />
+            <input
+              type="text"
+              value={value.imageCaption ?? ''}
+              onChange={(e) => onChange({ ...value, imageCaption: e.target.value })}
+              placeholder="Caption below photo (optional)"
+              className="min-h-[40px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
+            />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -387,9 +487,13 @@ function RichTextFormFields({
 function FeatureCardsFormFields({
   value,
   onChange,
+  onUploadingChange,
+  onSessionExpired,
 }: {
   value: FeatureCardsBlockContent;
   onChange: (next: FeatureCardsBlockContent) => void;
+  onUploadingChange: (uploading: boolean) => void;
+  onSessionExpired?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -554,6 +658,48 @@ function FeatureCardsFormFields({
                 className="min-h-[38px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
               />
             </div>
+            <div className="pt-1 border-t border-neutralTone/15 space-y-2">
+              <ImageUploadField
+                label="Card Photo (Optional)"
+                valueUrl={card.imageUrl ?? ''}
+                altText={card.imageAlt ?? card.title}
+                onUploadingChange={onUploadingChange}
+                onSessionExpired={onSessionExpired}
+                onChange={(uploaded) => {
+                  const next = [...value.cards];
+                  next[idx] = {
+                    ...card,
+                    imageUrl: uploaded.url,
+                    imageMediaId: uploaded.mediaId,
+                    imageAlt: card.imageAlt || uploaded.alt || card.title,
+                  };
+                  onChange({ ...value, cards: next });
+                }}
+                onClear={() => {
+                  const next = [...value.cards];
+                  next[idx] = {
+                    ...card,
+                    imageUrl: undefined,
+                    imageMediaId: undefined,
+                    imageAlt: undefined,
+                  };
+                  onChange({ ...value, cards: next });
+                }}
+              />
+              {card.imageUrl ? (
+                <input
+                  type="text"
+                  value={card.imageAlt ?? ''}
+                  onChange={(e) => {
+                    const next = [...value.cards];
+                    next[idx] = { ...card, imageAlt: e.target.value };
+                    onChange({ ...value, cards: next });
+                  }}
+                  placeholder="Card photo description (for accessibility)"
+                  className="w-full min-h-[38px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
+                />
+              ) : null}
+            </div>
           </div>
         ))}
       </div>
@@ -651,6 +797,15 @@ function ImageGalleryFormFields({
                 };
                 onChange({ ...value, images: next });
               }}
+              onClear={() => {
+                const next = [...value.images];
+                next[idx] = {
+                  ...image,
+                  mediaId: undefined,
+                  url: '',
+                };
+                onChange({ ...value, images: next });
+              }}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -687,9 +842,13 @@ function ImageGalleryFormFields({
 function CtaBannerFormFields({
   value,
   onChange,
+  onUploadingChange,
+  onSessionExpired,
 }: {
   value: CtaBannerBlockContent;
   onChange: (next: CtaBannerBlockContent) => void;
+  onUploadingChange: (uploading: boolean) => void;
+  onSessionExpired?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -774,6 +933,41 @@ function CtaBannerFormFields({
           />
         </div>
       </div>
+
+      <div className="rounded-2xl bg-canvas border border-neutralTone/25 p-4 space-y-3">
+        <ImageUploadField
+          label="Banner Accent Photo (Optional)"
+          valueUrl={value.imageUrl ?? ''}
+          altText={value.imageAlt ?? value.heading}
+          onUploadingChange={onUploadingChange}
+          onSessionExpired={onSessionExpired}
+          onChange={(uploaded) =>
+            onChange({
+              ...value,
+              imageUrl: uploaded.url,
+              imageMediaId: uploaded.mediaId,
+              imageAlt: value.imageAlt || uploaded.alt || value.heading,
+            })
+          }
+          onClear={() =>
+            onChange({
+              ...value,
+              imageUrl: undefined,
+              imageMediaId: undefined,
+              imageAlt: undefined,
+            })
+          }
+        />
+        {value.imageUrl ? (
+          <input
+            type="text"
+            value={value.imageAlt ?? ''}
+            onChange={(e) => onChange({ ...value, imageAlt: e.target.value })}
+            placeholder="Banner photo description (for accessibility)"
+            className="w-full min-h-[40px] px-3 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
+          />
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -781,9 +975,13 @@ function CtaBannerFormFields({
 function TeamGridFormFields({
   value,
   onChange,
+  onUploadingChange,
+  onSessionExpired,
 }: {
   value: TeamGridBlockContent;
   onChange: (next: TeamGridBlockContent) => void;
+  onUploadingChange: (uploading: boolean) => void;
+  onSessionExpired?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -952,6 +1150,34 @@ function TeamGridFormFields({
               placeholder="Short bio"
               className="w-full px-3 py-2 rounded-xl bg-surfaceLight border border-neutralTone/30 text-xs"
             />
+
+            <div className="pt-1 border-t border-neutralTone/15">
+              <ImageUploadField
+                label="Profile Photo (Optional — falls back to initials when empty)"
+                valueUrl={member.photoUrl ?? ''}
+                altText={member.name}
+                onUploadingChange={onUploadingChange}
+                onSessionExpired={onSessionExpired}
+                onChange={(uploaded) => {
+                  const next = [...value.members];
+                  next[idx] = {
+                    ...member,
+                    photoUrl: uploaded.url,
+                    photoMediaId: uploaded.mediaId,
+                  };
+                  onChange({ ...value, members: next });
+                }}
+                onClear={() => {
+                  const next = [...value.members];
+                  next[idx] = {
+                    ...member,
+                    photoUrl: undefined,
+                    photoMediaId: undefined,
+                  };
+                  onChange({ ...value, members: next });
+                }}
+              />
+            </div>
 
             <label className="flex items-center gap-2 cursor-pointer text-xs text-ink">
               <input

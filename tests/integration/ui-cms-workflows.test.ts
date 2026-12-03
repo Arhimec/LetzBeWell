@@ -209,6 +209,76 @@ describe('End-to-End Editor Self-Service CMS UI Workflow', () => {
     expect(sessionJson.authenticated).toBe(false);
   });
 
+  it('allows Editors to add, replace, and clear custom photos on existing seeded page sections', async () => {
+    const loginRes = await loginPost(
+      new Request('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({ email: 'staff@letzbewell.lu', password: 'StaffEditor2026!' }),
+      })
+    );
+    expect(loginRes.status).toBe(200);
+    const cookie = extractCookiePair(loginRes.headers.get('set-cookie'));
+
+    const homeRes = await pageGet(new Request('http://localhost:3000/api/pages/home'), {
+      params: Promise.resolve({ slugOrId: 'home' }),
+    });
+    expect(homeRes.status).toBe(200);
+    const homePage = ((await homeRes.json()) as { page: PageWithSectionsDTO }).page;
+    const heroSection = homePage.sections.find((s) => s.blockType === 'hero');
+    expect(heroSection).toBeDefined();
+
+    // 1. Upload/attach custom hero photo on existing Home hero section
+    const mediaId = '550e8400-e29b-41d4-a716-446655440000';
+    const mediaUrl = `/api/media/${mediaId}`;
+    const attachRes = await sectionPatch(
+      new Request(`http://localhost:3000/api/sections/${heroSection!.id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', cookie, origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          content: {
+            ...heroSection!.content,
+            imageUrl: mediaUrl,
+            imageMediaId: mediaId,
+            imageAlt: 'Community celebration photo',
+          },
+        }),
+      }),
+      { params: Promise.resolve({ id: heroSection!.id }) }
+    );
+    expect(attachRes.status).toBe(200);
+    const updatedHero = ((await attachRes.json()) as { section: PageWithSectionsDTO['sections'][number] }).section;
+    const htmlWithPhoto = renderToStaticMarkup(
+      React.createElement(SectionRenderer, { section: updatedHero })
+    );
+    expect(htmlWithPhoto).toContain(mediaUrl);
+    expect(htmlWithPhoto).toContain('Community celebration photo');
+
+    // 2. Clear custom hero photo and verify graceful fallback to official LetzBeWell logo
+    const clearRes = await sectionPatch(
+      new Request(`http://localhost:3000/api/sections/${heroSection!.id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', cookie, origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          content: {
+            ...heroSection!.content,
+            imageUrl: '',
+            imageMediaId: '',
+            imageAlt: '',
+          },
+        }),
+      }),
+      { params: Promise.resolve({ id: heroSection!.id }) }
+    );
+    expect(clearRes.status).toBe(200);
+    const clearedHero = ((await clearRes.json()) as { section: PageWithSectionsDTO['sections'][number] }).section;
+    const htmlFallback = renderToStaticMarkup(
+      React.createElement(SectionRenderer, { section: clearedHero })
+    );
+    expect(htmlFallback).not.toContain(mediaUrl);
+    expect(htmlFallback).toContain('/images/letzbewell-logo.jpg');
+  });
+
   it('ships zero Tailwind CDN runtime scripts in production source files', async () => {
     const layoutSource = await fs.readFile(
       path.join(process.cwd(), 'src/app/layout.tsx'),

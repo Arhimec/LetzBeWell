@@ -39,6 +39,7 @@ RUN apt-get update \
 COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 COPY --chown=node:node litestream.yml ./litestream.yml
 COPY --chown=node:node docker-entrypoint.sh ./docker-entrypoint.sh
 

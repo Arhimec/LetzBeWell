@@ -17,6 +17,7 @@ export interface ImageUploadFieldProps {
   valueUrl: string;
   altText?: string;
   onChange: (uploaded: { mediaId?: string; url: string; alt?: string }) => void;
+  onClear?: () => void;
   onUploadingChange?: (uploading: boolean) => void;
   onSessionExpired?: () => void;
 }
@@ -26,6 +27,7 @@ export function ImageUploadField({
   valueUrl,
   altText = '',
   onChange,
+  onClear,
   onUploadingChange,
   onSessionExpired,
 }: ImageUploadFieldProps) {
@@ -95,14 +97,27 @@ export function ImageUploadField({
         </label>
 
         {valueUrl ? (
-          <div className="flex items-center gap-2.5 bg-canvas border border-neutralTone/25 rounded-2xl p-1.5 pr-3">
+          <div className="flex items-center gap-2.5 bg-canvas border border-neutralTone/25 rounded-2xl p-1.5 pr-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={valueUrl}
               alt={altText || 'Uploaded preview'}
-              className="w-11 h-11 rounded-xl object-cover bg-surface"
+              className="w-11 h-11 rounded-xl object-cover bg-surface shrink-0"
             />
-            <span className="text-xs text-muted max-w-[160px] truncate">Photo ready</span>
+            <span className="text-xs text-muted max-w-[140px] truncate">Photo ready</span>
+            {onClear ? (
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => {
+                  setError(null);
+                  onClear();
+                }}
+                className="min-h-[34px] px-2.5 rounded-full bg-tertiary-light text-tertiary-dark hover:bg-tertiary/30 text-xs font-semibold transition disabled:opacity-50"
+              >
+                Remove
+              </button>
+            ) : null}
           </div>
         ) : (
           <span className="text-xs text-muted">JPG, PNG, or WebP (max 10 MB)</span>

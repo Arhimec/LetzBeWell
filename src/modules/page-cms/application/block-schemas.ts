@@ -28,6 +28,23 @@ const optionalSafeUrlFieldSchema = z
     message: 'Only relative paths (/...), https://, http://, or mailto: links are allowed',
   });
 
+const optionalUuidFieldSchema = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val === '' ? undefined : val))
+  .refine((val) => val === undefined || z.string().uuid().safeParse(val).success, {
+    message: 'Media ID must be a valid UUID',
+  });
+
+const optionalShortText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((val) => (val === '' ? undefined : val));
+
 const ctaButtonSchema = z.object({
   label: z.string().trim().min(1).max(80),
   href: safeUrlFieldSchema,
@@ -46,6 +63,9 @@ export const heroBlockSchema = z.object({
   subheadline: z.string().trim().max(1000).default(''),
   showBrandEmblem: z.boolean().default(false),
   locationBadge: z.string().trim().max(100).optional(),
+  imageUrl: optionalSafeUrlFieldSchema,
+  imageMediaId: optionalUuidFieldSchema,
+  imageAlt: optionalShortText(255),
   ctaButtons: z.array(ctaButtonSchema).max(4).default([]),
   stats: z.array(heroStatSchema).max(4).default([]),
 });
@@ -59,6 +79,10 @@ export const richTextBlockSchema = z.object({
     .max(30000)
     .transform((html) => sanitizeRichHtml(html)),
   tone: accentSchema,
+  imageUrl: optionalSafeUrlFieldSchema,
+  imageMediaId: optionalUuidFieldSchema,
+  imageAlt: optionalShortText(255),
+  imageCaption: optionalShortText(240),
 });
 
 const featureCardSchema = z.object({
@@ -68,6 +92,9 @@ const featureCardSchema = z.object({
   accent: accentSchema,
   linkLabel: z.string().trim().max(60).optional(),
   linkHref: optionalSafeUrlFieldSchema,
+  imageUrl: optionalSafeUrlFieldSchema,
+  imageMediaId: optionalUuidFieldSchema,
+  imageAlt: optionalShortText(255),
 });
 
 export const featureCardsBlockSchema = z.object({
@@ -79,7 +106,7 @@ export const featureCardsBlockSchema = z.object({
 });
 
 const galleryImageSchema = z.object({
-  mediaId: z.string().uuid().optional(),
+  mediaId: optionalUuidFieldSchema,
   url: safeUrlFieldSchema,
   alt: z.string().trim().min(1, 'Alt text is required for accessibility').max(255),
   caption: z.string().trim().max(240).optional(),
@@ -100,6 +127,9 @@ export const ctaBannerBlockSchema = z.object({
     href: safeUrlFieldSchema,
   }),
   tone: accentSchema,
+  imageUrl: optionalSafeUrlFieldSchema,
+  imageMediaId: optionalUuidFieldSchema,
+  imageAlt: optionalShortText(255),
 });
 
 const teamMemberSchema = z.object({
@@ -111,6 +141,8 @@ const teamMemberSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(50)).max(6).optional(),
   accent: accentSchema,
   featured: z.boolean().optional(),
+  photoUrl: optionalSafeUrlFieldSchema,
+  photoMediaId: optionalUuidFieldSchema,
 });
 
 export const teamGridBlockSchema = z.object({

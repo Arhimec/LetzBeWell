@@ -29,6 +29,9 @@ export interface HeroBlockContent {
   subheadline: string;
   showBrandEmblem: boolean;
   locationBadge?: string;
+  imageUrl?: string;
+  imageMediaId?: string;
+  imageAlt?: string;
   ctaButtons: CtaButton[];
   stats: HeroStat[];
 }
@@ -38,6 +41,10 @@ export interface RichTextBlockContent {
   heading: string;
   bodyHtml: string;
   tone: AccentTone;
+  imageUrl?: string;
+  imageMediaId?: string;
+  imageAlt?: string;
+  imageCaption?: string;
 }
 
 export interface FeatureCardItem {
@@ -47,6 +54,9 @@ export interface FeatureCardItem {
   accent: AccentTone;
   linkLabel?: string;
   linkHref?: string;
+  imageUrl?: string;
+  imageMediaId?: string;
+  imageAlt?: string;
 }
 
 export interface FeatureCardsBlockContent {
@@ -79,6 +89,9 @@ export interface CtaBannerBlockContent {
     href: string;
   };
   tone: AccentTone;
+  imageUrl?: string;
+  imageMediaId?: string;
+  imageAlt?: string;
 }
 
 export interface TeamMemberItem {
@@ -90,6 +103,8 @@ export interface TeamMemberItem {
   tags?: string[];
   accent: AccentTone;
   featured?: boolean;
+  photoUrl?: string;
+  photoMediaId?: string;
 }
 
 export interface TeamGridBlockContent {

@@ -43,6 +43,8 @@ interface ProjectFormState {
   summary: string;
   impact: string;
   presetTheme: ProjectTheme;
+  coverMediaId: string | null;
+  coverUrl: string;
 }
 
 function emptyProjectForm(): ProjectFormState {
@@ -55,6 +57,8 @@ function emptyProjectForm(): ProjectFormState {
     summary: '',
     impact: '',
     presetTheme: 'amber',
+    coverMediaId: null,
+    coverUrl: '',
   };
 }
 
@@ -82,6 +86,7 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
   const [editorMode, setEditorMode] = useState<'create' | 'edit' | null>(null);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [form, setForm] = useState<ProjectFormState>(emptyProjectForm);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -116,6 +121,7 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
     setEditorMode('create');
     setEditingProjectId(null);
     setForm(emptyProjectForm());
+    setCoverUploading(false);
     setSaveError(null);
   };
 
@@ -131,7 +137,10 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
       summary: proj.summary,
       impact: proj.impact,
       presetTheme: proj.presetTheme,
+      coverMediaId: proj.coverMediaId,
+      coverUrl: proj.coverUrl ?? '',
     });
+    setCoverUploading(false);
     setSaveError(null);
   };
 
@@ -149,6 +158,7 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
       summary: form.summary.trim(),
       impact: form.impact.trim(),
       presetTheme: form.presetTheme,
+      coverMediaId: form.coverMediaId,
     };
 
     try {
@@ -742,6 +752,33 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
                 />
               </div>
 
+              <div className="rounded-2xl bg-canvas border border-neutralTone/25 p-4">
+                <ImageUploadField
+                  label="Cover Photo (Optional — falls back to Illustration Theme when empty)"
+                  valueUrl={form.coverUrl}
+                  altText={form.title || 'Project cover'}
+                  onUploadingChange={setCoverUploading}
+                  onSessionExpired={() => {
+                    setEditorMode(null);
+                    handleSessionExpired();
+                  }}
+                  onChange={(uploaded) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      coverMediaId: uploaded.mediaId ?? null,
+                      coverUrl: uploaded.url,
+                    }))
+                  }
+                  onClear={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      coverMediaId: null,
+                      coverUrl: '',
+                    }))
+                  }
+                />
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -753,10 +790,14 @@ export function ProjectsPageClient({ initialProjects }: ProjectsPageClientProps)
                 </button>
                 <button
                   type="submit"
-                  disabled={saveBusy}
+                  disabled={saveBusy || coverUploading}
                   className="btn-primary min-h-[44px] px-6 text-sm font-semibold"
                 >
-                  {saveBusy ? 'Saving Live…' : 'Save Live'}
+                  {coverUploading
+                    ? 'Uploading Photo…'
+                    : saveBusy
+                      ? 'Saving Live…'
+                      : 'Save Live'}
                 </button>
               </div>
             </form>

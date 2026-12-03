@@ -4,7 +4,7 @@ import { HeartSunLeafEmblem } from '@/components/brand/LetzBeWellLogo';
 export default function NotFoundPage() {
   return (
     <section className="bg-surface rounded-[22px] p-8 sm:p-14 border border-neutralTone/20 text-center max-w-2xl mx-auto space-y-5">
-      <div className="w-16 h-16 mx-auto rounded-2xl bg-surfaceLight border border-neutralTone/20 p-2 shadow-xs">
+      <div className="w-20 h-20 mx-auto rounded-full bg-white border border-neutralTone/25 p-1 shadow-xs overflow-hidden">
         <HeartSunLeafEmblem />
       </div>
       <span className="inline-block px-3 py-1 rounded-full bg-primary-light text-primary-dark text-xs font-bold">

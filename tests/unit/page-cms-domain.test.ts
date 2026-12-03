@@ -107,4 +107,73 @@ describe('HTML Allowlist Sanitization & Typed Block Validation', () => {
       })
     ).toThrow();
   });
+
+  it('validates optional editable image fields, normalizes cleared values, and rejects unsafe image URLs', () => {
+    const mediaId = '550e8400-e29b-41d4-a716-446655440000';
+    const mediaUrl = `/api/media/${mediaId}`;
+
+    const heroWithPhoto = validateAndSanitizeBlockContent('hero', {
+      headline: 'Welcome',
+      subheadline: 'Subtitle',
+      showBrandEmblem: true,
+      imageUrl: mediaUrl,
+      imageMediaId: mediaId,
+      imageAlt: 'Workshop hero',
+      ctaButtons: [],
+      stats: [],
+    });
+    expect('imageUrl' in heroWithPhoto && heroWithPhoto.imageUrl).toBe(mediaUrl);
+
+    const clearedRichText = validateAndSanitizeBlockContent('rich_text', {
+      heading: 'Story',
+      bodyHtml: '<p>Hello</p>',
+      tone: 'neutral',
+      imageUrl: '',
+      imageMediaId: '',
+      imageAlt: '',
+      imageCaption: '',
+    });
+    expect('imageUrl' in clearedRichText && clearedRichText.imageUrl).toBeUndefined();
+    expect('imageMediaId' in clearedRichText && clearedRichText.imageMediaId).toBeUndefined();
+
+    const teamWithPhoto = validateAndSanitizeBlockContent('team_grid', {
+      heading: 'Team',
+      members: [
+        {
+          name: 'Claire Meyers',
+          initials: 'CM',
+          role: 'Founder',
+          bio: 'Leads LetzBeWell.',
+          accent: 'amber',
+          photoUrl: mediaUrl,
+          photoMediaId: mediaId,
+        },
+      ],
+    });
+    expect('members' in teamWithPhoto && teamWithPhoto.members[0]?.photoUrl).toBe(mediaUrl);
+
+    // Reject unsafe javascript: image URLs across blocks
+    expect(() =>
+      validateAndSanitizeBlockContent('hero', {
+        headline: 'Bad Hero',
+        imageUrl: 'javascript:alert(1)',
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateAndSanitizeBlockContent('team_grid', {
+        heading: 'Team',
+        members: [
+          {
+            name: 'Claire',
+            initials: 'CM',
+            role: 'Founder',
+            bio: 'Bio',
+            accent: 'amber',
+            photoUrl: 'javascript:alert(1)',
+          },
+        ],
+      })
+    ).toThrow();
+  });
 });

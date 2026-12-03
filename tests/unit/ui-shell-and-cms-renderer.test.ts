@@ -68,8 +68,9 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     }
   });
 
-  it('renders Brand SVG lockups and all 6 CMS section blocks with warm design system markup', () => {
+  it('renders official Brand logo lockups and all 6 CMS section blocks with warm design system markup', () => {
     const logoHtml = renderToStaticMarkup(React.createElement(BrandHeaderLogo));
+    expect(logoHtml).toContain('/images/letzbewell-logo.jpg');
     expect(logoHtml).toContain('Letz');
     expect(logoHtml).toContain('Be');
     expect(logoHtml).toContain('Well');
@@ -77,6 +78,7 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     expect(logoHtml).toContain('#EBAF06');
 
     const lockupHtml = renderToStaticMarkup(React.createElement(BrandHeroLockup));
+    expect(lockupHtml).toContain('/images/letzbewell-logo.jpg');
     expect(lockupHtml).toContain('EDUCATION &amp; WELL-BEING • LUXEMBOURG');
 
     const baseMeta = {
@@ -203,6 +205,135 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     );
     expect(teamHtml).toContain('Hanna Lindqvist');
     expect(teamHtml).toContain('>HL<');
+  });
+
+  it('renders custom uploaded images across existing CMS blocks and falls back cleanly when omitted', () => {
+    const baseMeta = {
+      id: 'sec-img-1',
+      pageId: 'page-1',
+      sortOrder: 0,
+      createdAt: '2026-12-03T18:00:00Z',
+      updatedAt: '2026-12-03T18:00:00Z',
+    };
+
+    const customHeroHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'hero',
+          content: {
+            headline: 'Community Wellbeing',
+            subheadline: 'With a custom hero photograph.',
+            showBrandEmblem: true,
+            locationBadge: 'Luxembourg City',
+            imageUrl: '/api/media/11111111-1111-4111-8111-111111111111',
+            imageAlt: 'Children smiling in workshop',
+            ctaButtons: [],
+            stats: [],
+          },
+        },
+      })
+    );
+    expect(customHeroHtml).toContain('/api/media/11111111-1111-4111-8111-111111111111');
+    expect(customHeroHtml).toContain('alt="Children smiling in workshop"');
+    expect(customHeroHtml).not.toContain('/images/letzbewell-logo.jpg');
+
+    const richTextImgHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'rich_text',
+          content: {
+            heading: 'Our Story',
+            bodyHtml: '<p>Founded in Luxembourg.</p>',
+            tone: 'neutral',
+            imageUrl: '/api/media/22222222-2222-4222-8222-222222222222',
+            imageAlt: 'Founding team gathering',
+            imageCaption: 'Luxembourg 2026',
+          },
+        },
+      })
+    );
+    expect(richTextImgHtml).toContain('/api/media/22222222-2222-4222-8222-222222222222');
+    expect(richTextImgHtml).toContain('Luxembourg 2026');
+
+    const cardImgHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'feature_cards',
+          content: {
+            heading: 'Pillars',
+            columns: 2,
+            cards: [
+              {
+                title: 'Mindful Kids',
+                description: 'Playful practices.',
+                accent: 'amber',
+                imageUrl: '/api/media/33333333-3333-4333-8333-333333333333',
+                imageAlt: 'Kids mindfulness circle',
+              },
+            ],
+          },
+        },
+      })
+    );
+    expect(cardImgHtml).toContain('/api/media/33333333-3333-4333-8333-333333333333');
+    expect(cardImgHtml).toContain('alt="Kids mindfulness circle"');
+
+    const ctaImgHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'cta_banner',
+          content: {
+            heading: 'Host a Workshop',
+            body: 'Reach out to our team.',
+            primaryCta: { label: 'Contact', href: '/contact' },
+            tone: 'mint',
+            imageUrl: '/api/media/44444444-4444-4444-8444-444444444444',
+            imageAlt: 'Workshop facilitation',
+          },
+        },
+      })
+    );
+    expect(ctaImgHtml).toContain('/api/media/44444444-4444-4444-8444-444444444444');
+    expect(ctaImgHtml).toContain('alt="Workshop facilitation"');
+
+    const teamPhotoHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'team_grid',
+          content: {
+            heading: 'Meet Our Team',
+            members: [
+              {
+                name: 'Claire Meyers',
+                initials: 'CM',
+                role: 'Founder',
+                bio: 'Leads programs.',
+                accent: 'amber',
+                featured: true,
+                photoUrl: '/api/media/55555555-5555-4555-8555-555555555555',
+              },
+              {
+                name: 'Lucas Muller',
+                initials: 'LM',
+                role: 'Facilitator',
+                bio: 'Guides circles.',
+                accent: 'mint',
+                photoUrl: '/api/media/66666666-6666-4666-8666-666666666666',
+              },
+            ],
+          },
+        },
+      })
+    );
+    expect(teamPhotoHtml).toContain('/api/media/55555555-5555-4555-8555-555555555555');
+    expect(teamPhotoHtml).toContain('/api/media/66666666-6666-4666-8666-666666666666');
+    expect(teamPhotoHtml).not.toContain('>CM<');
+    expect(teamPhotoHtml).not.toContain('>LM<');
   });
 
   it('renders ModalDialog using semantic native <dialog> element with accessible labeling', () => {
