@@ -6,7 +6,14 @@ import { BrandHeaderLogo } from '@/components/brand/LetzBeWellLogo';
 import { useEditorAuth } from './EditorAuthProvider';
 
 export function SiteFooter() {
-  const { editor, isAuthenticated, openLoginModal, openPageManager, logout } = useEditorAuth();
+  const {
+    editor,
+    isAuthenticated,
+    openLoginModal,
+    openPageManager,
+    openTypographyModal,
+    logout,
+  } = useEditorAuth();
 
   return (
     <footer className="mt-16 border-t border-neutralTone/25 bg-surface/65">
@@ -93,6 +100,13 @@ export function SiteFooter() {
             <div className="flex flex-wrap gap-2">
               {isAuthenticated ? (
                 <>
+                  <button
+                    type="button"
+                    onClick={openTypographyModal}
+                    className="btn-secondary min-h-[44px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold"
+                  >
+                    Fonts &amp; Colors
+                  </button>
                   <button
                     type="button"
                     onClick={openPageManager}

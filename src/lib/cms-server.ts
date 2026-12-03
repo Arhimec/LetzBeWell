@@ -14,6 +14,7 @@ import {
   createPageCmsServices,
   type NavPageDTO,
   type PageWithSectionsDTO,
+  type SiteTypographySettings,
 } from '@/modules/page-cms';
 import {
   createResourcesShowcaseServices,
@@ -94,6 +95,11 @@ export async function getServerNavPages(): Promise<NavPageDTO[]> {
   await ensureCorePagesSeeded();
   const { pageService } = createPageCmsServices();
   return pageService.listNavPages();
+}
+
+export async function getServerSiteTypography(): Promise<SiteTypographySettings> {
+  const { siteSettingsService } = createPageCmsServices();
+  return siteSettingsService.getTypographySettings();
 }
 
 export async function getServerCmsPage(slug: string): Promise<PageWithSectionsDTO | null> {

@@ -10,6 +10,7 @@ import type {
   RichTextBlockContent,
   TeamGridBlockContent,
 } from '@/modules/page-cms';
+import { buildSectionTypographyCssVars } from '@/modules/page-cms/domain/typography';
 import { getToneStyles, isInternalHref } from './tone-styles';
 
 function SmartLink({
@@ -499,20 +500,48 @@ function TeamGridBlockView({ content }: { content: TeamGridBlockContent }) {
 }
 
 export function SectionRenderer({ section }: { section: PageSection }) {
+  let rendered: React.ReactNode = null;
   switch (section.blockType) {
     case 'hero':
-      return <HeroBlockView content={section.content as HeroBlockContent} />;
+      rendered = <HeroBlockView content={section.content as HeroBlockContent} />;
+      break;
     case 'rich_text':
-      return <RichTextBlockView content={section.content as RichTextBlockContent} />;
+      rendered = <RichTextBlockView content={section.content as RichTextBlockContent} />;
+      break;
     case 'feature_cards':
-      return <FeatureCardsBlockView content={section.content as FeatureCardsBlockContent} />;
+      rendered = <FeatureCardsBlockView content={section.content as FeatureCardsBlockContent} />;
+      break;
     case 'image_gallery':
-      return <ImageGalleryBlockView content={section.content as ImageGalleryBlockContent} />;
+      rendered = <ImageGalleryBlockView content={section.content as ImageGalleryBlockContent} />;
+      break;
     case 'cta_banner':
-      return <CtaBannerBlockView content={section.content as CtaBannerBlockContent} />;
+      rendered = <CtaBannerBlockView content={section.content as CtaBannerBlockContent} />;
+      break;
     case 'team_grid':
-      return <TeamGridBlockView content={section.content as TeamGridBlockContent} />;
+      rendered = <TeamGridBlockView content={section.content as TeamGridBlockContent} />;
+      break;
     default:
       return null;
   }
+
+  const typography = section.content.typography;
+  const cssVars = buildSectionTypographyCssVars(typography);
+  if (!cssVars || !typography) {
+    return rendered;
+  }
+
+  return (
+    <div
+      className="lbw-section-styled"
+      data-has-heading-font={typography.headingFont ? 'true' : undefined}
+      data-has-body-font={typography.bodyFont ? 'true' : undefined}
+      data-has-heading-scale={typography.headingSize ? 'true' : undefined}
+      data-has-body-scale={typography.bodySize ? 'true' : undefined}
+      data-has-heading-color={typography.headingColor ? 'true' : undefined}
+      data-has-text-color={typography.textColor ? 'true' : undefined}
+      style={cssVars as React.CSSProperties}
+    >
+      {rendered}
+    </div>
+  );
 }

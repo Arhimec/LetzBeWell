@@ -30,6 +30,10 @@
 }
 
 @layer base {
+  html {
+    font-size: calc(16px * var(--lbw-font-scale, 1));
+  }
+
   html,
   body {
     background-color: var(--color-canvas);
@@ -47,6 +51,45 @@
   .font-headline {
     font-family: var(--font-display);
   }
+}
+
+/* Global customizable heading color (applies to primary headings without affecting inverse/badge text) */
+main :is(h1, h2, h3, h4).text-ink {
+  color: var(--lbw-heading-color, var(--color-ink));
+}
+
+/* Scoped per-section typography overrides */
+.lbw-section-styled[data-has-heading-font="true"] :is(h1, h2, h3, h4, .font-headline) {
+  font-family: var(--sec-heading-font);
+}
+
+.lbw-section-styled[data-has-body-font="true"] {
+  font-family: var(--sec-body-font);
+}
+
+.lbw-section-styled[data-has-heading-color="true"] :is(h1, h2, h3, h4, .font-headline) {
+  color: var(--sec-heading-color);
+}
+
+.lbw-section-styled[data-has-text-color="true"]
+  :is(p, li, figcaption, .cms-prose, .cms-prose strong, .cms-prose b, .cms-prose blockquote) {
+  color: var(--sec-text-color);
+}
+
+.lbw-section-styled[data-has-heading-scale="true"] h1 {
+  font-size: calc(clamp(1.875rem, 4vw, 3.25rem) * var(--sec-heading-scale));
+}
+
+.lbw-section-styled[data-has-heading-scale="true"] h2 {
+  font-size: calc(clamp(1.5rem, 3vw, 2.25rem) * var(--sec-heading-scale));
+}
+
+.lbw-section-styled[data-has-heading-scale="true"] h3 {
+  font-size: calc(clamp(1.125rem, 2vw, 1.375rem) * var(--sec-heading-scale));
+}
+
+.lbw-section-styled[data-has-body-scale="true"] :is(p, li, .cms-prose) {
+  font-size: calc(1rem * var(--sec-body-scale));
 }
 
 /* Native <dialog> top-layer modal scroll containment (Modern Web Guidance) */

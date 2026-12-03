@@ -6,6 +6,7 @@ import {
   type SectionBlockType,
 } from '../domain/entities';
 import { isSafeUrl, sanitizeRichHtml } from '../domain/sanitizer';
+import { sectionTypographySchema } from '../domain/typography';
 
 const accentSchema = z.enum(['amber', 'mint', 'coral', 'neutral']).default('neutral');
 
@@ -68,6 +69,7 @@ export const heroBlockSchema = z.object({
   imageAlt: optionalShortText(255),
   ctaButtons: z.array(ctaButtonSchema).max(4).default([]),
   stats: z.array(heroStatSchema).max(4).default([]),
+  typography: sectionTypographySchema,
 });
 
 export const richTextBlockSchema = z.object({
@@ -83,6 +85,7 @@ export const richTextBlockSchema = z.object({
   imageMediaId: optionalUuidFieldSchema,
   imageAlt: optionalShortText(255),
   imageCaption: optionalShortText(240),
+  typography: sectionTypographySchema,
 });
 
 const featureCardSchema = z.object({
@@ -103,6 +106,7 @@ export const featureCardsBlockSchema = z.object({
   subtitle: z.string().trim().max(400).optional(),
   columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).default(3),
   cards: z.array(featureCardSchema).min(1, 'Add at least one card').max(12),
+  typography: sectionTypographySchema,
 });
 
 const galleryImageSchema = z.object({
@@ -116,6 +120,7 @@ export const imageGalleryBlockSchema = z.object({
   heading: z.string().trim().max(180).optional(),
   caption: z.string().trim().max(400).optional(),
   images: z.array(galleryImageSchema).min(1, 'Add at least one image').max(24),
+  typography: sectionTypographySchema,
 });
 
 export const ctaBannerBlockSchema = z.object({
@@ -130,6 +135,7 @@ export const ctaBannerBlockSchema = z.object({
   imageUrl: optionalSafeUrlFieldSchema,
   imageMediaId: optionalUuidFieldSchema,
   imageAlt: optionalShortText(255),
+  typography: sectionTypographySchema,
 });
 
 const teamMemberSchema = z.object({
@@ -150,6 +156,7 @@ export const teamGridBlockSchema = z.object({
   heading: z.string().trim().min(1, 'Heading is required').max(180),
   intro: z.string().trim().max(500).optional(),
   members: z.array(teamMemberSchema).min(1, 'Add at least one team member').max(30),
+  typography: sectionTypographySchema,
 });
 
 export const sectionBlockTypeSchema = z.enum(SECTION_BLOCK_TYPES);

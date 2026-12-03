@@ -188,6 +188,12 @@ CREATE TABLE IF NOT EXISTS project_photos (
 );
 CREATE INDEX IF NOT EXISTS idx_project_photos_project ON project_photos(project_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_project_photos_media ON project_photos(media_asset_id);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  key TEXT PRIMARY KEY NOT NULL,
+  value_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 `;
 
 export function createDatabase(databasePath: string): DatabaseHandle {

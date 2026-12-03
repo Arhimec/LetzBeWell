@@ -16,6 +16,7 @@ import { ImageUploadField } from '@/components/ui/ImageUploadField';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { deriveInitials, getBlockTypeLabel } from './block-defaults';
+import { TypographyControls } from './TypographyControls';
 
 export interface SectionEditorModalProps {
   open: boolean;
@@ -161,6 +162,11 @@ export function SectionEditorModal({
             onSessionExpired={onSessionExpired}
           />
         ) : null}
+
+        <TypographyControls
+          value={draft.typography}
+          onChange={(typography) => setDraft({ ...draft, typography })}
+        />
 
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-neutralTone/20">
           <button

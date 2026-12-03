@@ -336,6 +336,64 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     expect(teamPhotoHtml).not.toContain('>LM<');
   });
 
+  it('wraps sections with scoped typography CSS variables only when typography overrides are set', () => {
+    const baseMeta = {
+      id: 'sec-typo-1',
+      pageId: 'page-1',
+      sortOrder: 0,
+      createdAt: '2026-12-03T19:50:00Z',
+      updatedAt: '2026-12-03T19:50:00Z',
+    };
+
+    const plainHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'cta_banner',
+          content: {
+            heading: 'Default Styled Banner',
+            body: 'Inherits global theme.',
+            primaryCta: { label: 'Contact', href: '/contact' },
+            tone: 'neutral',
+          },
+        },
+      })
+    );
+    expect(plainHtml).not.toContain('lbw-section-styled');
+
+    const styledHtml = renderToStaticMarkup(
+      React.createElement(SectionRenderer, {
+        section: {
+          ...baseMeta,
+          blockType: 'cta_banner',
+          content: {
+            heading: 'Custom Styled Banner',
+            body: 'Uses Lora serif and custom colors.',
+            primaryCta: { label: 'Contact', href: '/contact' },
+            tone: 'neutral',
+            typography: {
+              headingFont: 'lora',
+              bodyFont: 'nunito',
+              headingSize: 'lg',
+              bodySize: 'sm',
+              headingColor: '#114233',
+              textColor: '#4B3602',
+            },
+          },
+        },
+      })
+    );
+    expect(styledHtml).toContain('lbw-section-styled');
+    expect(styledHtml).toContain('data-has-heading-font="true"');
+    expect(styledHtml).toContain('data-has-body-font="true"');
+    expect(styledHtml).toContain('data-has-heading-scale="true"');
+    expect(styledHtml).toContain('data-has-body-scale="true"');
+    expect(styledHtml).toContain('data-has-heading-color="true"');
+    expect(styledHtml).toContain('data-has-text-color="true"');
+    expect(styledHtml).toContain('--sec-heading-color:#114233');
+    expect(styledHtml).toContain('--sec-text-color:#4B3602');
+  });
+
   it('renders ModalDialog using semantic native <dialog> element with accessible labeling', () => {
     const html = renderToStaticMarkup(
       React.createElement(

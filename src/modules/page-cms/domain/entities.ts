@@ -1,3 +1,5 @@
+import type { SectionTypography } from './typography';
+
 export const SECTION_BLOCK_TYPES = [
   'hero',
   'rich_text',
@@ -34,6 +36,7 @@ export interface HeroBlockContent {
   imageAlt?: string;
   ctaButtons: CtaButton[];
   stats: HeroStat[];
+  typography?: SectionTypography;
 }
 
 export interface RichTextBlockContent {
@@ -45,6 +48,7 @@ export interface RichTextBlockContent {
   imageMediaId?: string;
   imageAlt?: string;
   imageCaption?: string;
+  typography?: SectionTypography;
 }
 
 export interface FeatureCardItem {
@@ -65,6 +69,7 @@ export interface FeatureCardsBlockContent {
   subtitle?: string;
   columns: 2 | 3 | 4;
   cards: FeatureCardItem[];
+  typography?: SectionTypography;
 }
 
 export interface GalleryImageItem {
@@ -78,6 +83,7 @@ export interface ImageGalleryBlockContent {
   heading?: string;
   caption?: string;
   images: GalleryImageItem[];
+  typography?: SectionTypography;
 }
 
 export interface CtaBannerBlockContent {
@@ -92,6 +98,7 @@ export interface CtaBannerBlockContent {
   imageUrl?: string;
   imageMediaId?: string;
   imageAlt?: string;
+  typography?: SectionTypography;
 }
 
 export interface TeamMemberItem {
@@ -112,6 +119,7 @@ export interface TeamGridBlockContent {
   heading: string;
   intro?: string;
   members: TeamMemberItem[];
+  typography?: SectionTypography;
 }
 
 export type BlockContentMap = {

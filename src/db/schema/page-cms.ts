@@ -34,3 +34,9 @@ export const pageSections = sqliteTable(
   },
   (table) => [index('idx_page_sections_page_order').on(table.pageId, table.sortOrder)]
 );
+
+export const siteSettings = sqliteTable('site_settings', {
+  key: text('key').primaryKey(),
+  valueJson: text('value_json').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});

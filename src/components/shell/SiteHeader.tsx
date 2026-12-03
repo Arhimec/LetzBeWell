@@ -22,6 +22,7 @@ export function SiteHeader() {
     navPages,
     openLoginModal,
     openPageManager,
+    openTypographyModal,
     logout,
   } = useEditorAuth();
 
@@ -66,6 +67,13 @@ export function SiteHeader() {
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={openTypographyModal}
+                  className="min-h-[34px] px-3.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"
+                >
+                  Fonts &amp; Colors
+                </button>
                 <button
                   type="button"
                   onClick={openPageManager}
@@ -240,6 +248,16 @@ export function SiteHeader() {
             })}
             {isAuthenticated ? (
               <div className="pt-2 border-t border-neutralTone/20 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openTypographyModal();
+                  }}
+                  className="btn-outlined w-full min-h-[48px] px-4 py-2.5 text-sm font-semibold"
+                >
+                  Fonts &amp; Colors
+                </button>
                 <button
                   type="button"
                   onClick={() => {

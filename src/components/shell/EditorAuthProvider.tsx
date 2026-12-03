@@ -5,19 +5,29 @@ import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api-client';
 import type { EditorProfile } from '@/modules/auth-media';
 import type { NavPageDTO } from '@/modules/page-cms';
+import {
+  DEFAULT_SITE_TYPOGRAPHY,
+  buildSiteTypographyCssVars,
+  type SiteTypographySettings,
+} from '@/modules/page-cms/domain/typography';
 import { useToast } from '@/components/ui/ToastProvider';
 
 interface EditorAuthContextValue {
   editor: EditorProfile | null;
   isAuthenticated: boolean;
   navPages: NavPageDTO[];
+  siteTypography: SiteTypographySettings;
   loginModalOpen: boolean;
   loginReason: string | null;
   pageManagerOpen: boolean;
+  typographyModalOpen: boolean;
   openLoginModal: (reason?: string) => void;
   closeLoginModal: () => void;
   openPageManager: () => void;
   closePageManager: () => void;
+  openTypographyModal: () => void;
+  closeTypographyModal: () => void;
+  applySiteTypography: (next: SiteTypographySettings) => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshNavPages: () => Promise<void>;
@@ -29,12 +39,14 @@ const EditorAuthContext = createContext<EditorAuthContextValue | null>(null);
 export interface EditorAuthProviderProps {
   initialEditor: EditorProfile | null;
   initialNavPages: NavPageDTO[];
+  initialTypography?: SiteTypographySettings;
   children: React.ReactNode;
 }
 
 export function EditorAuthProvider({
   initialEditor,
   initialNavPages,
+  initialTypography = DEFAULT_SITE_TYPOGRAPHY,
   children,
 }: EditorAuthProviderProps) {
   const router = useRouter();
@@ -42,13 +54,30 @@ export function EditorAuthProvider({
 
   const [editor, setEditor] = useState<EditorProfile | null>(initialEditor);
   const [navPages, setNavPages] = useState<NavPageDTO[]>(initialNavPages);
+  const [siteTypography, setSiteTypography] = useState<SiteTypographySettings>(initialTypography);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [loginReason, setLoginReason] = useState<string | null>(null);
   const [pageManagerOpen, setPageManagerOpen] = useState(false);
+  const [typographyModalOpen, setTypographyModalOpen] = useState(false);
 
   useEffect(() => {
     setNavPages(initialNavPages);
   }, [initialNavPages]);
+
+  useEffect(() => {
+    setSiteTypography(initialTypography);
+  }, [initialTypography]);
+
+  const applySiteTypography = useCallback((next: SiteTypographySettings) => {
+    setSiteTypography(next);
+    if (typeof document !== 'undefined') {
+      const vars = buildSiteTypographyCssVars(next);
+      const root = document.documentElement;
+      for (const [prop, val] of Object.entries(vars)) {
+        root.style.setProperty(prop, val);
+      }
+    }
+  }, []);
 
   const openLoginModal = useCallback((reason?: string) => {
     setLoginReason(reason ?? null);
@@ -66,6 +95,14 @@ export function EditorAuthProvider({
 
   const closePageManager = useCallback(() => {
     setPageManagerOpen(false);
+  }, []);
+
+  const openTypographyModal = useCallback(() => {
+    setTypographyModalOpen(true);
+  }, []);
+
+  const closeTypographyModal = useCallback(() => {
+    setTypographyModalOpen(false);
   }, []);
 
   const refreshNavPages = useCallback(async () => {
@@ -98,6 +135,7 @@ export function EditorAuthProvider({
     } finally {
       setEditor(null);
       setPageManagerOpen(false);
+      setTypographyModalOpen(false);
       showToast('Signed out of Editor mode.', 'info');
       router.refresh();
     }
@@ -114,13 +152,18 @@ export function EditorAuthProvider({
         editor,
         isAuthenticated: editor !== null,
         navPages,
+        siteTypography,
         loginModalOpen,
         loginReason,
         pageManagerOpen,
+        typographyModalOpen,
         openLoginModal,
         closeLoginModal,
         openPageManager,
         closePageManager,
+        openTypographyModal,
+        closeTypographyModal,
+        applySiteTypography,
         login,
         logout,
         refreshNavPages,
