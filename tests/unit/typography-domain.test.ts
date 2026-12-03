@@ -14,8 +14,8 @@ import { validateAndSanitizeBlockContent } from '@/modules/page-cms';
 describe('Typography Domain, Validation & CSS Variable Builders', () => {
   it('provides 8 curated self-hosted fonts and builds global CSS variables cleanly', () => {
     expect(FONT_OPTIONS).toHaveLength(8);
-    expect(getFontCssStack('lora')).toContain('--font-lora');
-    expect(getFontCssStack('playfair-display')).toContain('--font-playfair');
+    expect(getFontCssStack('lora')).toContain('Lora Variable');
+    expect(getFontCssStack('playfair-display')).toContain('Playfair Display Variable');
 
     const parsed = siteTypographySchema.parse({
       headingFont: 'playfair-display',
@@ -29,8 +29,8 @@ describe('Typography Domain, Validation & CSS Variable Builders', () => {
     expect(parsed.mutedColor).toBe('#4B3602');
 
     const vars = buildSiteTypographyCssVars(parsed);
-    expect(vars['--font-display']).toContain('--font-playfair');
-    expect(vars['--font-sans']).toContain('--font-nunito');
+    expect(vars['--font-display']).toContain('Playfair Display Variable');
+    expect(vars['--font-sans']).toContain('Nunito Variable');
     expect(vars['--lbw-font-scale']).toBe('1.08');
     expect(vars['--lbw-heading-color']).toBe('#114233');
     expect(vars['--color-ink']).toBe('#26221C');

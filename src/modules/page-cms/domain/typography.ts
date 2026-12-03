@@ -41,37 +41,37 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     id: 'plus-jakarta-sans',
     label: 'Plus Jakarta Sans',
     category: 'Geometric Modern Sans',
-    cssStack: 'var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+    cssStack: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
   },
   {
     id: 'nunito',
     label: 'Nunito',
     category: 'Soft Rounded Friendly Sans',
-    cssStack: 'var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif',
+    cssStack: '"Nunito Variable", "Nunito", ui-sans-serif, system-ui, sans-serif',
   },
   {
     id: 'inter',
     label: 'Inter',
     category: 'Crisp Neutral Sans',
-    cssStack: 'var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif',
+    cssStack: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
   },
   {
     id: 'lora',
     label: 'Lora',
     category: 'Warm Editorial Serif',
-    cssStack: 'var(--font-lora), "Lora", ui-serif, Georgia, serif',
+    cssStack: '"Lora Variable", "Lora", ui-serif, Georgia, serif',
   },
   {
     id: 'merriweather',
     label: 'Merriweather',
     category: 'Classic Readable Serif',
-    cssStack: 'var(--font-merriweather), "Merriweather", ui-serif, Georgia, serif',
+    cssStack: '"Merriweather Variable", "Merriweather", ui-serif, Georgia, serif',
   },
   {
     id: 'playfair-display',
     label: 'Playfair Display',
     category: 'Elegant Display Serif',
-    cssStack: 'var(--font-playfair), "Playfair Display", ui-serif, Georgia, serif',
+    cssStack: '"Playfair Display Variable", "Playfair Display", ui-serif, Georgia, serif',
   },
 ] as const;
 
