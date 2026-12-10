@@ -70,15 +70,14 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
 
   it('renders official Brand logo lockups and all 6 CMS section blocks with warm design system markup', () => {
     const logoHtml = renderToStaticMarkup(React.createElement(BrandHeaderLogo));
-    expect(logoHtml).toContain('/images/letzbewell-logo.jpg');
-    expect(logoHtml).toContain('Letz');
-    expect(logoHtml).toContain('Be');
-    expect(logoHtml).toContain('Well');
-    expect(logoHtml).toContain('#37BC94');
+    expect(logoHtml).toContain('/images/letzbewell-logo.png');
+    expect(logoHtml).toContain('Lëtz');
+    expect(logoHtml).toContain('BeWell');
     expect(logoHtml).toContain('#EBAF06');
+    expect(logoHtml).toContain('#14979E');
 
     const lockupHtml = renderToStaticMarkup(React.createElement(BrandHeroLockup));
-    expect(lockupHtml).toContain('/images/letzbewell-logo.jpg');
+    expect(lockupHtml).toContain('/images/letzbewell-logo.png');
     expect(lockupHtml).toContain('EDUCATION &amp; WELL-BEING • LUXEMBOURG');
 
     const baseMeta = {
@@ -236,7 +235,7 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     );
     expect(customHeroHtml).toContain('/api/media/11111111-1111-4111-8111-111111111111');
     expect(customHeroHtml).toContain('alt="Children smiling in workshop"');
-    expect(customHeroHtml).not.toContain('/images/letzbewell-logo.jpg');
+    expect(customHeroHtml).not.toContain('/images/letzbewell-logo.png');
 
     const richTextImgHtml = renderToStaticMarkup(
       React.createElement(SectionRenderer, {

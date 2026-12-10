@@ -276,7 +276,7 @@ describe('End-to-End Editor Self-Service CMS UI Workflow', () => {
       React.createElement(SectionRenderer, { section: clearedHero })
     );
     expect(htmlFallback).not.toContain(mediaUrl);
-    expect(htmlFallback).toContain('/images/letzbewell-logo.jpg');
+    expect(htmlFallback).toContain('/images/letzbewell-logo.png');
   });
 
   it('ships zero Tailwind CDN runtime scripts in production source files', async () => {
