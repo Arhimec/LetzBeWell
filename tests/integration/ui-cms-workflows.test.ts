@@ -285,7 +285,7 @@ describe('End-to-End Editor Self-Service CMS UI Workflow', () => {
       'utf8'
     );
     expect(layoutSource).not.toContain('cdn.tailwindcss.com');
-    expect(layoutSource).toContain('Bricolage_Grotesque');
-    expect(layoutSource).toContain('DM_Sans');
+    expect(layoutSource).toContain('bricolage-grotesque');
+    expect(layoutSource).toContain('dm-sans');
   });
 });

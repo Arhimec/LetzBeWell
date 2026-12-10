@@ -29,13 +29,14 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     id: 'bricolage',
     label: 'Bricolage Grotesque',
     category: 'Warm Display Sans (Default Headings)',
-    cssStack: 'var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif',
+    cssStack:
+      '"Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif',
   },
   {
     id: 'dm-sans',
     label: 'DM Sans',
     category: 'Clean Modern Sans (Default Body)',
-    cssStack: 'var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif',
+    cssStack: '"DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif',
   },
   {
     id: 'plus-jakarta-sans',
@@ -198,7 +199,7 @@ export function getFontCssStack(fontId: FontId): string {
   const match = FONT_OPTIONS.find((f) => f.id === fontId);
   return (
     match?.cssStack ??
-    'var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif'
+    '"Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif'
   );
 }
 

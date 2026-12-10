@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/lora';
 import '@fontsource-variable/merriweather';
@@ -15,20 +16,6 @@ import {
 } from '@/lib/cms-server';
 import { buildSiteTypographyCssVars } from '@/modules/page-cms/domain/typography';
 import './globals.css';
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-bricolage',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
 
 export const dynamic = 'force-dynamic';
 
@@ -57,11 +44,7 @@ export default async function RootLayout({
   ) as React.CSSProperties;
 
   return (
-    <html
-      lang="en"
-      className={`${bricolage.variable} ${dmSans.variable} scroll-smooth`}
-      style={rootTypographyStyle}
-    >
+    <html lang="en" className="scroll-smooth" style={rootTypographyStyle}>
       <body className="antialiased">
         <SiteShell
           initialEditor={initialEditor}
