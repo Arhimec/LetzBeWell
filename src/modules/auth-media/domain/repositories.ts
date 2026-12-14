@@ -34,7 +34,7 @@ export interface PasswordHasher {
   verifyDummy(plainPassword: string): Promise<void>;
 }
 
-export type RateLimitScope = 'login' | 'rsvp' | 'inquiry' | 'contact' | 'upload';
+export type RateLimitScope = 'login' | 'rsvp' | 'inquiry' | 'contact' | 'upload' | 'chat';
 
 export interface RateLimitResult {
   allowed: boolean;

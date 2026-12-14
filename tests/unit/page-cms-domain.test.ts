@@ -19,6 +19,7 @@ describe('Page CMS Slug & URL Policies', () => {
     expect(() => normalizeAndValidateSlug('api')).toThrow(ValidationError);
     expect(() => normalizeAndValidateSlug('events')).toThrow(ValidationError);
     expect(() => normalizeAndValidateSlug('programs')).toThrow(ValidationError);
+    expect(() => normalizeAndValidateSlug('chat')).toThrow(ValidationError);
     expect(() => normalizeAndValidateSlug('home')).toThrow(ValidationError);
     expect(normalizeAndValidateSlug('home', { allowSystemHome: true })).toBe('home');
     expect(normalizeAndValidateSlug('Our Story!')).toBe('our-story');

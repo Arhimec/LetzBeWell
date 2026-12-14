@@ -80,6 +80,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/chat" className="hover:text-ink transition">
+                    Ask Us (Assistant)
+                  </Link>
+                </li>
+                <li>
                   <Link href="/contact" className="hover:text-ink transition">
                     Contact Us
                   </Link>

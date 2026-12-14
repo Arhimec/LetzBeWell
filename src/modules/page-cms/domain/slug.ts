@@ -12,6 +12,7 @@ export const RESERVED_SLUGS = new Set([
   'resources',
   'projects',
   'contact',
+  'chat',
 ]);
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

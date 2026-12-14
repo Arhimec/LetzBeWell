@@ -35,6 +35,7 @@ const RESERVED_MODULE_LINKS: SiteNavItem[] = [
     ],
   },
   { key: 'resources', href: '/resources', label: 'Resources' },
+  { key: 'chat', href: '/chat', label: 'Ask Us' },
   { key: 'contact', href: '/contact', label: 'Contact' },
 ];
 

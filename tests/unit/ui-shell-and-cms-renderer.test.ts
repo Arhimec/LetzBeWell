@@ -31,6 +31,7 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
       'about',
       'what-we-do',
       'resources',
+      'chat',
       'contact',
       'volunteer',
     ]);

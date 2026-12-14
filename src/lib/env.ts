@@ -76,3 +76,14 @@ export function getSmtpConfig(): SmtpConfig {
     orgNotificationEmail,
   };
 }
+
+export interface GeminiConfig {
+  apiKey: string | null;
+  model: string;
+}
+
+export function getGeminiConfig(): GeminiConfig {
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || null;
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  return { apiKey, model };
+}
