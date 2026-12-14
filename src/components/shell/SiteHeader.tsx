@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BrandHeaderLogo } from '@/components/brand/LetzBeWellLogo';
 import { useEditorAuth } from './EditorAuthProvider';
-import { buildSiteNavItems } from './navigation';
-
-function isNavActive(pathname: string, href: string): boolean {
-  if (href === '/') {
-    return pathname === '/' || pathname === '/home';
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+import {
+  buildSiteNavItems,
+  isHrefActive,
+  isNavItemActive,
+  type SiteNavItem,
+} from './navigation';
 
 export function SiteHeader() {
   const pathname = usePathname() || '/';
@@ -27,12 +25,18 @@ export function SiteHeader() {
   } = useEditorAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDropdownKey, setOpenDropdownKey] = useState<string | null>(null);
+  const desktopNavRef = useRef<HTMLElement | null>(null);
 
   const navItems = buildSiteNavItems(navPages);
+  const activeParentWithChildren =
+    navItems.find((item) => item.children && item.children.length > 0 && isNavItemActive(pathname, item)) ??
+    null;
 
-  // Auto-close mobile drawer whenever route changes
+  // Auto-close mobile drawer and desktop dropdown whenever route changes
   useEffect(() => {
     setMobileMenuOpen(false);
+    setOpenDropdownKey(null);
   }, [pathname]);
 
   // Auto-close mobile drawer when viewport expands to desktop (>= 768px)
@@ -46,6 +50,129 @@ export function SiteHeader() {
     mediaQuery.addEventListener('change', handleViewportChange);
     return () => mediaQuery.removeEventListener('change', handleViewportChange);
   }, []);
+
+  // Close desktop dropdown on outside click or Escape key
+  useEffect(() => {
+    if (!openDropdownKey) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
+        setOpenDropdownKey(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenDropdownKey(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openDropdownKey]);
+
+  const renderDesktopNavItem = (item: SiteNavItem) => {
+    const active = isNavItemActive(pathname, item);
+    const hasChildren = Boolean(item.children && item.children.length > 0);
+
+    if (!hasChildren || !item.children) {
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          className={`px-3 lg:px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium whitespace-nowrap transition-all ${
+            active
+              ? 'bg-ink text-canvas shadow-sm'
+              : 'text-ink/85 hover:bg-surfaceLight hover:text-ink'
+          }`}
+        >
+          {item.label}
+        </Link>
+      );
+    }
+
+    const isOpen = openDropdownKey === item.key;
+
+    return (
+      <div
+        key={item.key}
+        className="relative"
+        onMouseEnter={() => setOpenDropdownKey(item.key)}
+        onMouseLeave={() => setOpenDropdownKey((prev) => (prev === item.key ? null : prev))}
+      >
+        <button
+          type="button"
+          onClick={() => setOpenDropdownKey((prev) => (prev === item.key ? null : item.key))}
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-controls={`nav-submenu-${item.key}`}
+          className={`inline-flex items-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
+            active
+              ? 'bg-ink text-canvas shadow-sm'
+              : isOpen
+                ? 'bg-surfaceLight text-ink'
+                : 'text-ink/85 hover:bg-surfaceLight hover:text-ink'
+          }`}
+        >
+          <span>{item.label}</span>
+          <svg
+            className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+
+        {isOpen ? (
+          <div className="absolute left-0 top-full pt-2 z-50">
+            <div
+              id={`nav-submenu-${item.key}`}
+              role="menu"
+              aria-label={`${item.label} pages`}
+              className="min-w-[228px] rounded-2xl bg-surfaceLight border border-neutralTone/25 shadow-lg p-1.5 space-y-1"
+            >
+              {item.children.map((child) => {
+                const childActive = isHrefActive(pathname, child.href);
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    role="menuitem"
+                    aria-current={childActive ? 'page' : undefined}
+                    onClick={() => setOpenDropdownKey(null)}
+                    className={`block rounded-xl px-3.5 py-2.5 transition ${
+                      childActive
+                        ? 'bg-ink text-canvas shadow-xs'
+                        : 'text-ink hover:bg-surface'
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold leading-snug">{child.label}</span>
+                    {child.description ? (
+                      <span
+                        className={`block text-[11px] mt-0.5 ${
+                          childActive ? 'text-canvas/80' : 'text-muted'
+                        }`}
+                      >
+                        {child.description}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -103,28 +230,13 @@ export function SiteHeader() {
               <BrandHeaderLogo />
             </Link>
 
-            {/* Desktop Centered Single-Row Pill Navigation */}
+            {/* Desktop Centered Pill Navigation (overflow-visible so dropdown submenus never clip) */}
             <nav
+              ref={desktopNavRef}
               aria-label="Primary Navigation"
-              className="hidden md:flex items-center justify-center gap-0.5 lg:gap-1 bg-surface/85 p-1.5 rounded-full border border-neutralTone/20 max-w-full overflow-x-auto no-scrollbar"
+              className="hidden md:flex items-center justify-center flex-wrap gap-0.5 lg:gap-1 bg-surface/85 p-1.5 rounded-full border border-neutralTone/20 overflow-visible"
             >
-              {navItems.map((item) => {
-                const active = isNavActive(pathname, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={`px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-medium whitespace-nowrap transition-all ${
-                      active
-                        ? 'bg-ink text-canvas shadow-sm'
-                        : 'text-ink/85 hover:bg-surfaceLight hover:text-ink'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
+              {navItems.map(renderDesktopNavItem)}
             </nav>
 
             {/* Right Controls: Editor Auth & Mobile Drawer Toggle */}
@@ -202,7 +314,7 @@ export function SiteHeader() {
             className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2"
           >
             {navItems.map((item) => {
-              const active = isNavActive(pathname, item.href);
+              const active = isNavItemActive(pathname, item);
               return (
                 <Link
                   key={item.href}
@@ -219,6 +331,32 @@ export function SiteHeader() {
               );
             })}
           </nav>
+
+          {/* Contextual mobile sub-strip when viewing a grouped section (e.g. About / Team) */}
+          {activeParentWithChildren?.children ? (
+            <nav
+              aria-label={`${activeParentWithChildren.label} section pages`}
+              className="flex items-center gap-1.5 px-4 pb-2 pt-0.5 border-t border-neutralTone/10 bg-surface/40"
+            >
+              {activeParentWithChildren.children.map((child) => {
+                const childActive = isHrefActive(pathname, child.href);
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    aria-current={childActive ? 'page' : undefined}
+                    className={`min-h-[34px] inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold transition ${
+                      childActive
+                        ? 'bg-primary text-ink shadow-xs'
+                        : 'bg-surfaceLight text-ink/80 border border-neutralTone/20'
+                    }`}
+                  >
+                    {child.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
         </div>
 
         {/* Mobile Full Navigation Drawer (< 768px) */}
@@ -229,7 +367,40 @@ export function SiteHeader() {
             className="md:hidden bg-canvas border-b border-neutralTone/25 px-4 pt-3 pb-5 space-y-1.5 max-h-[72dvh] overflow-y-auto shadow-lg"
           >
             {navItems.map((item) => {
-              const active = isNavActive(pathname, item.href);
+              const active = isNavItemActive(pathname, item);
+              if (item.children && item.children.length > 0) {
+                return (
+                  <div
+                    key={item.key}
+                    className="rounded-2xl bg-surface/65 border border-neutralTone/15 p-2 space-y-1"
+                  >
+                    <div className="px-3 pt-1 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                      {item.label}
+                    </div>
+                    <div className="pl-2 space-y-1 border-l-2 border-primary/50 ml-2">
+                      {item.children.map((child) => {
+                        const childActive = isHrefActive(pathname, child.href);
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            aria-current={childActive ? 'page' : undefined}
+                            className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-full text-sm font-medium transition ${
+                              childActive
+                                ? 'bg-ink text-canvas'
+                                : 'text-ink hover:bg-surfaceLight'
+                            }`}
+                          >
+                            <span>{child.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
@@ -296,7 +467,7 @@ export function SiteHeader() {
             { href: '/events', label: 'Events' },
             { href: '/resources', label: 'Resources' },
           ].map((item) => {
-            const active = isNavActive(pathname, item.href);
+            const active = isHrefActive(pathname, item.href);
             return (
               <Link
                 key={item.href}

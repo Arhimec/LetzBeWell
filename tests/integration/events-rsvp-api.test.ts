@@ -83,11 +83,13 @@ describe('Events, Atomic RSVP & SMTP Integration', () => {
     );
     expect(allRes.status).toBe(200);
     const allJson = (await allRes.json()) as {
-      items: Array<{ id: string; category: string; startsAt: string }>;
-      spotlight: { title: string } | null;
+      items: Array<{ id: string; title: string; category: string; startsAt: string }>;
+      spotlight: { id: string; title: string; isFull: boolean } | null;
     };
     expect(allJson.items).toHaveLength(5);
-    expect(allJson.spotlight?.title).toContain('Mindful Mornings');
+    expect(allJson.spotlight).not.toBeNull();
+    expect(allJson.spotlight?.isFull).toBe(false);
+    expect(allJson.items.some((item) => item.id === allJson.spotlight?.id)).toBe(true);
 
     const kidsRes = await eventsListGet(
       new Request('http://localhost:3000/api/events?category=Kids')

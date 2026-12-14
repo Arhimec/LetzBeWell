@@ -9,7 +9,7 @@ import {
   getBlockTypeLabel,
 } from '@/components/cms/block-defaults';
 import { SectionRenderer } from '@/components/cms/SectionRenderer';
-import { buildSiteNavItems } from '@/components/shell/navigation';
+import { buildSiteNavItems, isNavItemActive } from '@/components/shell/navigation';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import {
   validateAndSanitizeBlockContent,
@@ -18,7 +18,7 @@ import {
 } from '@/modules/page-cms';
 
 describe('UI Shell, Design System & CMS Renderer Components', () => {
-  it('merges core CMS pages, interactive module routes, and custom pages in navigation', () => {
+  it('nests Team under About in navigation, tracks active states across children, and falls back when Team is hidden', () => {
     const items = buildSiteNavItems([
       { id: '1', slug: 'home', title: 'Home', navOrder: 0 },
       { id: '2', slug: 'about', title: 'About', navOrder: 1 },
@@ -29,7 +29,6 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
     expect(items.map((i) => i.href)).toEqual([
       '/',
       '/about',
-      '/team',
       '/projects',
       '/resources',
       '/programs',
@@ -37,6 +36,32 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
       '/contact',
       '/volunteer',
     ]);
+
+    const aboutItem = items.find((i) => i.key === 'about');
+    expect(aboutItem?.children?.map((c) => ({ href: c.href, label: c.label }))).toEqual([
+      { href: '/about', label: 'About Us' },
+      { href: '/team', label: 'Our Team' },
+    ]);
+
+    // Active parent highlights on both /about and /team
+    expect(isNavItemActive('/about', aboutItem!)).toBe(true);
+    expect(isNavItemActive('/team', aboutItem!)).toBe(true);
+    expect(isNavItemActive('/projects', aboutItem!)).toBe(false);
+
+    // Custom renamed Team title appears inside About submenu
+    const renamedItems = buildSiteNavItems([
+      { id: '1', slug: 'home', title: 'Home', navOrder: 0 },
+      { id: '2', slug: 'about', title: 'About', navOrder: 1 },
+      { id: '3', slug: 'team', title: 'Facilitators', navOrder: 2 },
+    ]);
+    expect(renamedItems.find((i) => i.key === 'about')?.children?.[1]?.label).toBe('Facilitators');
+
+    // When Team is hidden from nav, About stays a plain direct link with no empty submenu
+    const withoutTeam = buildSiteNavItems([
+      { id: '1', slug: 'home', title: 'Home', navOrder: 0 },
+      { id: '2', slug: 'about', title: 'About', navOrder: 1 },
+    ]);
+    expect(withoutTeam.find((i) => i.key === 'about')?.children).toBeUndefined();
 
     // Still includes Home link even if omitted from CMS nav list
     const fallbackItems = buildSiteNavItems([]);
