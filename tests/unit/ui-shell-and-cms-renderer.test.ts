@@ -18,7 +18,7 @@ import {
 } from '@/modules/page-cms';
 
 describe('UI Shell, Design System & CMS Renderer Components', () => {
-  it('nests Team under About in navigation, tracks active states across children, and falls back when Team is hidden', () => {
+  it('groups Team under About and Projects/Programs/Events under What We Do with active-state tracking', () => {
     const items = buildSiteNavItems([
       { id: '1', slug: 'home', title: 'Home', navOrder: 0 },
       { id: '2', slug: 'about', title: 'About', navOrder: 1 },
@@ -26,15 +26,13 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
       { id: '4', slug: 'volunteer', title: 'Volunteer', navOrder: 3 },
     ]);
 
-    expect(items.map((i) => i.href)).toEqual([
-      '/',
-      '/about',
-      '/projects',
-      '/resources',
-      '/programs',
-      '/events',
-      '/contact',
-      '/volunteer',
+    expect(items.map((i) => i.key)).toEqual([
+      'home',
+      'about',
+      'what-we-do',
+      'resources',
+      'contact',
+      'volunteer',
     ]);
 
     const aboutItem = items.find((i) => i.key === 'about');
@@ -43,10 +41,22 @@ describe('UI Shell, Design System & CMS Renderer Components', () => {
       { href: '/team', label: 'Our Team' },
     ]);
 
-    // Active parent highlights on both /about and /team
+    const whatWeDoItem = items.find((i) => i.key === 'what-we-do');
+    expect(whatWeDoItem?.children?.map((c) => ({ href: c.href, label: c.label }))).toEqual([
+      { href: '/projects', label: 'Projects' },
+      { href: '/programs', label: 'Programs' },
+      { href: '/events', label: 'Events' },
+    ]);
+
+    // Active parent highlights across all nested child routes
     expect(isNavItemActive('/about', aboutItem!)).toBe(true);
     expect(isNavItemActive('/team', aboutItem!)).toBe(true);
     expect(isNavItemActive('/projects', aboutItem!)).toBe(false);
+
+    expect(isNavItemActive('/projects', whatWeDoItem!)).toBe(true);
+    expect(isNavItemActive('/programs', whatWeDoItem!)).toBe(true);
+    expect(isNavItemActive('/events', whatWeDoItem!)).toBe(true);
+    expect(isNavItemActive('/resources', whatWeDoItem!)).toBe(false);
 
     // Custom renamed Team title appears inside About submenu
     const renamedItems = buildSiteNavItems([

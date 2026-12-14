@@ -317,7 +317,7 @@ export function SiteHeader() {
               const active = isNavItemActive(pathname, item);
               return (
                 <Link
-                  key={item.href}
+                  key={item.key}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={`shrink-0 min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${

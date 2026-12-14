@@ -9,12 +9,41 @@ export interface SiteNavItem {
 }
 
 const RESERVED_MODULE_LINKS: SiteNavItem[] = [
-  { key: 'projects', href: '/projects', label: 'Projects' },
+  {
+    key: 'what-we-do',
+    href: '/projects',
+    label: 'What We Do',
+    children: [
+      {
+        key: 'projects',
+        href: '/projects',
+        label: 'Projects',
+        description: 'Active & past initiatives',
+      },
+      {
+        key: 'programs',
+        href: '/programs',
+        label: 'Programs',
+        description: 'Wellbeing workshops & catalog',
+      },
+      {
+        key: 'events',
+        href: '/events',
+        label: 'Events',
+        description: 'Upcoming calendar & RSVP',
+      },
+    ],
+  },
   { key: 'resources', href: '/resources', label: 'Resources' },
-  { key: 'programs', href: '/programs', label: 'Programs' },
-  { key: 'events', href: '/events', label: 'Events' },
   { key: 'contact', href: '/contact', label: 'Contact' },
 ];
+
+const RESERVED_MODULE_HREFS = new Set<string>(
+  RESERVED_MODULE_LINKS.flatMap((item) => [
+    item.href,
+    ...(item.children?.map((child) => child.href) ?? []),
+  ])
+);
 
 export function isHrefActive(pathname: string, href: string): boolean {
   if (href === '/') {
@@ -35,7 +64,7 @@ export function isNavItemActive(pathname: string, item: SiteNavItem): boolean {
 
 /**
  * Merges CMS-managed visible navigation pages (Home, About with nested Team submenu, and custom pages)
- * with LetzBeWell's dedicated interactive modules (Projects, Resources, Programs, Events, Contact).
+ * with LetzBeWell's dedicated interactive modules (What We Do -> Projects/Programs/Events, Resources, Contact).
  */
 export function buildSiteNavItems(cmsNavPages: NavPageDTO[]): SiteNavItem[] {
   const cmsItems: SiteNavItem[] = cmsNavPages.map((page) => ({
@@ -90,7 +119,7 @@ export function buildSiteNavItems(cmsNavPages: NavPageDTO[]): SiteNavItem[] {
       item.key !== 'home' &&
       item.key !== 'about' &&
       item.key !== 'team' &&
-      !RESERVED_MODULE_LINKS.some((m) => m.href === item.href)
+      !RESERVED_MODULE_HREFS.has(item.href)
   );
 
   return [...leadingCore, ...RESERVED_MODULE_LINKS, ...customPages];
